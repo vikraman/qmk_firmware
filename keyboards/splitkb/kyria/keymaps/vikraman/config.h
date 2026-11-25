@@ -24,5 +24,5 @@
 #undef LOCKING_SUPPORT_ENABLE
 #undef LOCKING_RESYNC_ENABLE
 #define NO_MUSIC_MODE
-#define NO_ACTION_MACRO
-#define NO_ACTION_FUNCTION
+// retry every scan while the other half is unplugged
+#define SPLIT_CONNECTION_CHECK_TIMEOUT 0

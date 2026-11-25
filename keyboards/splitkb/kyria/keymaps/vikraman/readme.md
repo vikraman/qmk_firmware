@@ -4,9 +4,12 @@ Port of my ZSA Moonlander layout (same layer numbers, home row mods, thumbs
 and tap dances), squeezed onto the stock Elite-C (ATmega32U4, 28KB).
 
 Each OLED draws a live map of its own half for the active layer: header
-with the layer name and held mods, a 3-char label per key, and caps word
-and layer lock on the master half. Transparent keys are blank, so only
-what the layer adds shows up (Graphite shows the QWERTY keys under it).
+with the layer name and held mods, a 3-char label per key, and held keys
+shown inverted, so you can see where your fingers landed and which thumb
+holds which layer. Transparent keys are blank, so only what the layer adds
+shows up (Graphite shows the QWERTY keys under it). The master half's
+bottom line has caps word, layer lock and the backspace share of the last
+~250-500 presses, a rough error rate to watch while learning.
 
     qmk config user.keyboard=splitkb/kyria/rev1 user.keymap=vikraman
     qmk compile
@@ -15,7 +18,7 @@ what the layer adds shows up (Graphite shows the QWERTY keys under it).
 ## Layers
 
 ```
-0 QWERTY (boots into 1 GRAPHITE)
+0 QWERTY (default; ->Graphite on the Mouse layer)
 Tab/Sym   Q    W    E    R    T                      Y    U    I    O    P    \
 1shCtl    A   S^c  D^a  F^g  G^m                    H^m  J^g  K^a  L^c   ;    '
 1shSft    Z    X    C   V^s  B^h                     N^h  M^s   ,    .    /  1shSft

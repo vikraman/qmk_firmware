@@ -104,11 +104,6 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
 );
 // clang-format on
 
-void keyboard_post_init_user(void) {
-    // boot into graphite
-    layer_move(GRAPHITE);
-}
-
 // chordal hold exceptions
 bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t *tap_hold_record, uint16_t other_keycode, keyrecord_t *other_record) {
     // hrms never chord
@@ -203,8 +198,31 @@ static uint8_t om_buttons  = 0;
 static uint8_t om_selected = 0;
 static uint16_t om_dbls_time = 0;
 
+// rolling backspace share of presses
+static uint16_t presses = 0;
+static uint16_t bspcs   = 0;
+
+// subtraction, avr division costs flash
+uint8_t bspc_rate(void) {
+    uint16_t a   = bspcs * 100;
+    uint8_t  pct = 0;
+    while (presses && a >= presses && pct < 99) {
+        a -= presses;
+        pct++;
+    }
+    return pct;
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     magic_update_buffer(keycode, record);
+
+    if (record->event.pressed) {
+        if (++presses > 500) {
+            presses /= 2;
+            bspcs /= 2;
+        }
+        if (keycode == BSPC) bspcs++;
+    }
 
     switch (keycode) {
         case MS_AREP:

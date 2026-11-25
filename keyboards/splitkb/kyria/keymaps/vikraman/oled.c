@@ -169,8 +169,10 @@ static void draw_key(uint8_t layer, bool left, uint8_t row, uint8_t col, uint8_t
     }
     label_for(key_at(layer, row, col), s);
     s[3] = '\0';
+    // held keys flip, 2u switch may sit in the row above
+    bool held = matrix_is_on(row, col) || ((row & 3) == 3 && col < 2 && matrix_is_on(row - 1, col));
     oled_set_cursor(x, y);
-    oled_write(s, ((x / 3) + y) & 1);
+    oled_write(s, (((x / 3) + y) & 1) ^ held);
 }
 
 static void draw_header(uint8_t layer) {
@@ -192,6 +194,15 @@ static void draw_status(uint8_t layer) {
     oled_set_cursor(0, 7);
     oled_write_P(is_caps_word_on() ? PSTR("CAPS ") : PSTR("     "), false);
     oled_write_P(is_layer_locked(layer) ? PSTR("LOCK") : PSTR("    "), false);
+    uint8_t p = bspc_rate();
+    char    s[] = "  %bs";
+    while (p >= 10) {
+        p -= 10;
+        s[0] = s[0] == ' ' ? '1' : s[0] + 1;
+    }
+    s[1] = '0' + p;
+    oled_set_cursor(16, 7);
+    oled_write(s, false);
 }
 
 bool oled_task_user(void) {

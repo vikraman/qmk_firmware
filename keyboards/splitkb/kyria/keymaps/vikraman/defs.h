@@ -13,6 +13,9 @@ enum custom_keycodes {
     ST_MACRO_0,
 };
 
+// backspace % of recent presses
+uint8_t bspc_rate(void);
+
 enum tap_dance_codes {
     TD_BSPC,
 };

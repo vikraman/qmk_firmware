@@ -6,8 +6,8 @@
 #include "quantum.h"
 #include "defs.h"
 
-// call for every keystroke, updates context buffer
+// every keystroke
 void magic_update_buffer(uint16_t keycode, keyrecord_t *record);
 
-// call when Magic key is pressed
+// magic key press
 void magic_expand(keyrecord_t *record);

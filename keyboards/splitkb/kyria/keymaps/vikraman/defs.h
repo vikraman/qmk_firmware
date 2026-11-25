@@ -5,7 +5,7 @@
 
 #include "quantum.h"
 
-// matches moonlander numbering
+// moonlander numbering
 enum layers { QWERTY, GRAPHITE, NUM, SYM, NAV, MOUSE };
 
 enum custom_keycodes {

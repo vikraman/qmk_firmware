@@ -1,9 +1,7 @@
 // Copyright 2025 vikraman
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// Magic key: a trigger string is expanded into a completion.
-// Longest match wins, candidates are cycled by repeated presses.
-// rules live in flash as one packed string, ram is tight on the 32u4
+// magic key, longest suffix match, rules in flash
 
 #include "magic.h"
 #include <string.h>
@@ -32,7 +30,7 @@ static void magic_buf_clear(void) {
     magic_buf[0] = '\0';
 }
 
-// record: trigger \0 cand \0 ... cand \0 \0, list ends at an empty trigger
+// trigger\0 cand\0 ... \0, empty trigger ends
 #define RULE1(t, a) t "\0" a "\0\0"
 #define RULE2(t, a, b) t "\0" a "\0" b "\0\0"
 #define RULE3(t, a, b, c) t "\0" a "\0" b "\0" c "\0\0"
@@ -120,7 +118,7 @@ static const char magic_rules[] PROGMEM =
     RULE3("wo", "uld ", "rk ", "rld ");
 // clang-format on
 
-// cycling state, broken by any other key
+// cycle state
 static const char *cycle_rule   = NULL;
 static uint8_t     cycle_index  = 0;
 static uint8_t     last_out_len = 0;
@@ -184,7 +182,7 @@ void magic_update_buffer(uint16_t keycode, keyrecord_t *record) {
         return;
     }
     if (keycode == MAGIC) {
-        return; // cycle state kept
+        return; // keep cycle
     }
     cycle_active = false;
     if (keycode == KC_BSPC) {
@@ -192,7 +190,7 @@ void magic_update_buffer(uint16_t keycode, keyrecord_t *record) {
         return;
     }
 
-    // unwrap mod-tap / layer-tap to the tapped key
+    // unwrap tap keys
     switch (keycode) {
         case QK_MOD_TAP ... QK_MOD_TAP_MAX:
             if (record->tap.count == 0) {
@@ -218,12 +216,12 @@ void magic_update_buffer(uint16_t keycode, keyrecord_t *record) {
     }
 }
 
-// next string in a packed list
+// next packed string
 static const char *next_str(const char *p) {
     return p + strlen_P(p) + 1;
 }
 
-// nth candidate of a rule, NULL past the end
+// nth candidate or NULL
 static const char *rule_candidate(const char *rule, uint8_t n) {
     const char *p = next_str(rule);
     for (uint8_t i = 0; i < n && pgm_read_byte(p); i++) {
@@ -294,6 +292,6 @@ void magic_expand(keyrecord_t *record) {
             cycle_active = true;
         }
     } else {
-        tap_code16(get_last_keycode()); // repeat key fallback
+        tap_code16(get_last_keycode()); // fallback
     }
 }

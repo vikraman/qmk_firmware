@@ -1,7 +1,7 @@
 // Copyright 2025 vikraman
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// each half draws its own side of the active layer, for learning layouts
+// per-half layer map
 
 #include QMK_KEYBOARD_H
 #include "defs.h"
@@ -14,15 +14,15 @@
 #    define RT_ "\x1a"
 #    define LT_ "\x1b"
 
-// fixed width, so redraws never dirty the line
+// fixed width, no dirty redraws
 static const char layer_names[][9] PROGMEM = {
     [QWERTY] = " QWERTY ", [GRAPHITE] = "GRAPHITE", [NUM] = "  NUM   ", [SYM] = "  SYM   ", [NAV] = "  NAV   ", [MOUSE] = " MOUSE  ",
 };
 
-// layer key suffixes
+// layer suffixes
 static const char layer_chars[] PROGMEM = "QGNSVM";
 
-// kc_enter .. kc_slash, unshifted then shifted
+// kc_enter..kc_slash
 static const char basic_chars[] PROGMEM = "\0\0\0\0 -=[]\\#;'`,./";
 static const char shift_chars[] PROGMEM = "\0\0\0\0 _+{}|~:\"~<>?";
 static const char digit_shift[] PROGMEM = "!@#$%^&*()";
@@ -47,7 +47,7 @@ static const label_t labels[] PROGMEM = {
     {TD(TD_ESC_GRV), "Esc"}, {TD(TD_BSPC), "Bsp"}, {LSA(KC_RGHT), "Sel"},
     {OM_U, "M" UP_ " "}, {OM_D, "M" DN_ " "}, {OM_L, "M" LT_ " "}, {OM_R, "M" RT_ " "},
     {OM_W_U, "W" UP_ " "}, {OM_W_D, "W" DN_ " "},
-    {OM_BTNS, "Clk"}, {OM_DBLS, "Dbl"}, {OM_HLDS, "Hld"}, {OM_RELS, "Rel"},
+    {OM_BTNS, "Clk"}, {OM_BTN3, "Mid"}, {OM_DBLS, "Dbl"}, {OM_HLDS, "Hld"}, {OM_RELS, "Rel"},
     {OM_FAST, "Fst"}, {OM_SLOW, "Slw"},
     {OM_SEL1, "Bt1"}, {OM_SEL2, "Bt2"}, {OM_SEL3, "Bt3"},
 };
@@ -62,7 +62,7 @@ static char mod_char(uint8_t mods) {
     return 's';
 }
 
-// 3-char label, centered single chars
+// 3-char label
 static void label_for(uint16_t kc, char out[3]) {
     out[0] = out[1] = out[2] = ' ';
 
@@ -106,7 +106,7 @@ static void label_for(uint16_t kc, char out[3]) {
                     return;
                 }
             }
-            // gui/ctrl chord, e.g. G[
+            // mod chord, e.g. G[
             char base[3];
             label_for(basic, base);
             out[0] = mod_char(QK_MODS_GET_MODS(kc)) - 32;
@@ -116,7 +116,7 @@ static void label_for(uint16_t kc, char out[3]) {
         }
         case QK_MOD_TAP ... QK_MOD_TAP_MAX:
         case QK_LAYER_TAP ... QK_LAYER_TAP_MAX: {
-            // tap label, hold marker last
+            // tap label + hold char
             char tap[3];
             label_for(kc & 0xFF, tap);
             if (tap[0] == ' ') {
@@ -150,7 +150,7 @@ static uint8_t display_layer(void) {
     return get_highest_layer(layer_state | default_layer_state);
 }
 
-// alpha layers fall through to qwerty, others show only their own keys
+// graphite falls through to qwerty
 static uint16_t key_at(uint8_t layer, uint8_t row, uint8_t col) {
     uint16_t kc = keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col});
     if (kc == KC_TRNS && layer == GRAPHITE) {
@@ -159,7 +159,7 @@ static uint16_t key_at(uint8_t layer, uint8_t row, uint8_t col) {
     return kc;
 }
 
-// left half coords, right half is mirrored; checkerboard inversion separates cells
+// left coords, right mirrored, checkerboard cells
 static void draw_key(uint8_t layer, bool left, uint8_t row, uint8_t col, uint8_t x, uint8_t y) {
     char s[4];
     if (!left) {
@@ -178,7 +178,7 @@ static void draw_header(uint8_t layer) {
     strcpy_P(name, layer_names[layer]);
     oled_write(name, true);
 
-    // live mods, right aligned
+    // mods
     uint8_t mods = get_mods() | get_oneshot_mods();
     oled_set_cursor(17, 0);
     oled_write_char((mods & MOD_MASK_CTRL) ? 'C' : '.', false);
@@ -188,7 +188,7 @@ static void draw_header(uint8_t layer) {
 }
 
 static void draw_status(uint8_t layer) {
-    // master only, the other half doesn't know
+    // master only
     if (!is_keyboard_master()) return;
     oled_set_cursor(0, 7);
     oled_write_P(is_caps_word_on() ? PSTR("CAPS ") : PSTR("     "), false);
@@ -204,7 +204,7 @@ bool oled_task_user(void) {
     uint8_t        layer      = display_layer();
     bool           left       = is_keyboard_left();
 
-    // full redraw only on layer change
+    // redraw on layer change
     if (layer != last_layer) {
         oled_clear();
         last_layer = layer;
@@ -212,14 +212,14 @@ bool oled_task_user(void) {
 
     draw_header(layer);
 
-    // main 3x6, physical order
+    // main 3x6
     for (uint8_t r = 0; r < 3; r++) {
         for (uint8_t i = 0; i < 6; i++) {
             draw_key(layer, left, r, 7 - i, i * 3, 2 + r);
         }
     }
 
-    // inner pair steps down toward the middle
+    // inner pair
     draw_key(layer, left, 2, 1, 18, 4);
     draw_key(layer, left, 2, 0, 18, 5);
 

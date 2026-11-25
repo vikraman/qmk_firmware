@@ -18,7 +18,7 @@ what the layer adds shows up.
 0 QWERTY (boots into 1 GRAPHITE)
 Tab/Sym   Q    W    E    R    T                      Y    U    I    O    P    \
 1shCtl    A   S^c  D^a  F^g  G^m                    H^m  J^g  K^a  L^c   ;    '
-1shSft    Z    X    C   V^s  B^h  Rep  tgNav  tgMs ARep N^h  M^s   ,    .    /  1shSft
+1shSft    Z    X    C   V^s  B^h  Rep  EncClk EncMid ARep N^h M^s  ,    .    /  1shSft
              Esc/` moNav Spc/Gui Tab/Num Magic    SelW Bspc Ent/Sym moMs CapsWd
 
 1 GRAPHITE
@@ -34,10 +34,11 @@ Tab/Sym   Q    W    E    R    T                      Y    U    I    O    P    \
 
 4 NAV      G-Tab PgU G-[ Up  G-] Lock
            C-Alt PgD Lft Dn  Rgt Del
-           G-`    .  Hom Wrd End Ent
+           G-`    .  Hom Wrd End Ent   encoder clicks: mute / play
 
 5 MOUSE    orbital mouse on the left, media + F1-F12 on the right,
-           ->Graphite / ->Qwerty on the inner keys, boot/reboot/eeclr
+           ->Graphite / ->Qwerty on the inner keys, boot/reboot/eeclr,
+           encoder clicks stay mouse clicks
 ```
 
 ## Dropped vs moonlander (flash)
@@ -46,6 +47,7 @@ autocorrect, sentence case, select word (thumb is Alt-Shift-Right),
 super leader, RGB. Magic rules live in flash (`magic.c`) since ram is
 2.5KB.
 
-Encoders: left scrolls vertically, right horizontally (held mouse buttons
+Encoders sit in the inner bottom-row slots; clicks are left click (orbital
+selected button) and middle click. Turning: left scrolls vertically, right horizontally (held mouse buttons
 stay held, so drag + scroll works); with Nav held, left is volume and right
-is page up/down.
+is page up/down, and the clicks are mute and play/pause.

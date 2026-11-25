@@ -5,7 +5,7 @@
 #include "defs.h"
 #include "magic.h"
 
-// QWERTY
+// qwerty
 #define LC_S LCTL_T(KC_S)
 #define LA_D LALT_T(KC_D)
 #define LG_F LGUI_T(KC_F)
@@ -19,7 +19,7 @@
 #define HY_B HYPR_T(KC_B)
 #define HY_N HYPR_T(KC_N)
 
-// GRAPHITE-MOD
+// graphite
 #define LC_R LCTL_T(KC_R)
 #define LA_T LALT_T(KC_T)
 #define LG_S LGUI_T(KC_S)
@@ -36,6 +36,10 @@
 #define SYM_ENT LT(SYM, KC_ENT)
 #define SYM_TAB LT(SYM, KC_TAB)
 
+// encoder clicks
+#define ENC_L OM_BTNS
+#define ENC_R OM_BTN3
+
 #define CS_LCTL OSM(MOD_LCTL)
 #define CS_LSFT OSM(MOD_LSFT)
 #define CS_RSFT OSM(MOD_RSFT)
@@ -45,7 +49,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [QWERTY] = LAYOUT(
         SYM_TAB, KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                                            KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSLS,
         CS_LCTL, KC_A,    LC_S,    LA_D,    LG_F,    ME_G,                                            ME_H,    RG_J,    RA_K,    RC_L,    KC_SCLN, KC_QUOT,
-        CS_LSFT, KC_Z,    KC_X,    KC_C,    LS_V,    HY_B,    QK_REP,  TG(NAV),     TG(MOUSE), QK_AREP, HY_N,    RS_M,    KC_COMM, KC_DOT,  KC_SLSH, CS_RSFT,
+        CS_LSFT, KC_Z,    KC_X,    KC_C,    LS_V,    HY_B,    QK_REP,  ENC_L,       ENC_R,     QK_AREP, HY_N,    RS_M,    KC_COMM, KC_DOT,  KC_SLSH, CS_RSFT,
                  TD(TD_ESC_GRV), MO(NAV), GU_SPC, NUM_TAB, MAGIC,                       LSA(KC_RGHT), TD(TD_BSPC), SYM_ENT, MO(MOUSE), CW_TOGG
     ),
 
@@ -73,19 +77,19 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [NAV] = LAYOUT(
         G(KC_TAB),  KC_PGUP, G(KC_LBRC), KC_UP,      G(KC_RBRC), QK_LLCK,                                         _______, _______, _______, _______, _______, _______,
         C(KC_LALT), KC_PGDN, KC_LEFT,    KC_DOWN,    KC_RGHT,    KC_DEL,                                          _______, _______, _______, _______, _______, _______,
-        G(KC_GRV),  _______, KC_HOME,    ST_MACRO_0, KC_END,     KC_ENT,  _______, _______,     _______, _______, _______, _______, _______, _______, _______, _______,
+        G(KC_GRV),  _______, KC_HOME,    ST_MACRO_0, KC_END,     KC_ENT,  _______, KC_MUTE,     KC_MPLY, _______, _______, _______, _______, _______, _______, _______,
                                          _______,    _______,    _______, _______, _______,     _______, _______, _______, _______, _______
     ),
 
     [MOUSE] = LAYOUT(
         QK_LLCK, OM_W_U,  OM_BTNS, OM_U,    OM_DBLS, OM_FAST,                                         KC_MPRV, KC_F7,   KC_F8,   KC_F9,   KC_F10,  QK_BOOT,
         _______, OM_W_D,  OM_L,    OM_D,    OM_R,    OM_SLOW,                                         KC_MPLY, KC_F4,   KC_F5,   KC_F6,   KC_F11,  KC_NO,
-        _______, OM_RELS, OM_HLDS, OM_SEL1, OM_SEL2, OM_SEL3, _______, _______,  TO(GRAPHITE), TO(QWERTY), KC_MNXT, KC_F1, KC_F2, KC_F3, KC_F12, KC_NO,
+        _______, OM_RELS, OM_HLDS, OM_SEL1, OM_SEL2, OM_SEL3, TO(GRAPHITE), _______, _______, TO(QWERTY), KC_MNXT, KC_F1, KC_F2, KC_F3, KC_F12, KC_NO,
                                    EE_CLR,  QK_RBT,  KC_MUTE, _______, _______,     _______, _______, _______, _______, _______
     ),
 };
 
-// thumbs are neither hand
+// thumbs neither hand
 const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
     'L', 'L', 'L', 'L', 'L', 'L',                     'R', 'R', 'R', 'R', 'R', 'R',
     'L', 'L', 'L', 'L', 'L', 'L',                     'R', 'R', 'R', 'R', 'R', 'R',
@@ -95,22 +99,22 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
 // clang-format on
 
 void keyboard_post_init_user(void) {
-    // graphite is the everyday layout
+    // boot into graphite
     layer_move(GRAPHITE);
 }
 
-// exceptions to the default chordal hold assumption
+// chordal hold exceptions
 bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t *tap_hold_record, uint16_t other_keycode, keyrecord_t *other_record) {
-    // same mod both hands is a roll
+    // same mod both hands, roll
     if (IS_QK_MOD_TAP(tap_hold_keycode) && IS_QK_MOD_TAP(other_keycode)) {
-        // mask off the left/right flag
+        // drop left/right bit
         uint8_t mods_a = QK_MOD_TAP_GET_MODS(tap_hold_keycode) & 0x0F;
         uint8_t mods_b = QK_MOD_TAP_GET_MODS(other_keycode) & 0x0F;
         if (mods_a == mods_b) {
             return false;
         }
     }
-    // hrms roll into the other hand, never a chord
+    // hrms never chord
     if (IS_QK_MOD_TAP(tap_hold_keycode)) return false;
     return get_chordal_hold_default(tap_hold_record, other_record);
 }
@@ -210,7 +214,7 @@ tap_dance_action_t tap_dance_actions[] = {
     [TD_ESC_GRV] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, td_esc_grv_finished, td_esc_grv_reset),
 };
 
-// mirror of orbital mouse buttons, so encoder wheel reports keep drags held
+// orbital button mirror for wheel reports
 static uint8_t om_buttons  = 0;
 static uint8_t om_selected = 0;
 
@@ -218,6 +222,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     magic_update_buffer(keycode, record);
 
     switch (keycode) {
+        case OM_BTN1 ... OM_BTN8:
+            if (record->event.pressed) {
+                om_buttons |= 1 << (keycode - OM_BTN1);
+            } else {
+                om_buttons &= ~(1 << (keycode - OM_BTN1));
+            }
+            break;
         case OM_BTNS:
             if (record->event.pressed) {
                 om_buttons |= 1 << om_selected;
@@ -238,7 +249,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             }
             break;
         case CS_LCTL: {
-            // double tap toggles caps word
+            // double tap, caps word
             static uint16_t last_lctl_press    = 0;
             static bool     lctl_double_tapped = false;
             if (record->event.pressed) {
@@ -263,7 +274,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 #ifdef ENCODER_ENABLE
-// left scrolls vertically, right horizontally; nav gives volume and paging
+// scroll, nav: volume/paging
 bool encoder_update_user(uint8_t index, bool clockwise) {
     if (IS_LAYER_ON(NAV)) {
         if (index == 0) {

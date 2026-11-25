@@ -210,10 +210,33 @@ tap_dance_action_t tap_dance_actions[] = {
     [TD_ESC_GRV] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, td_esc_grv_finished, td_esc_grv_reset),
 };
 
+// mirror of orbital mouse buttons, so encoder wheel reports keep drags held
+static uint8_t om_buttons  = 0;
+static uint8_t om_selected = 0;
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     magic_update_buffer(keycode, record);
 
     switch (keycode) {
+        case OM_BTNS:
+            if (record->event.pressed) {
+                om_buttons |= 1 << om_selected;
+            } else {
+                om_buttons &= ~(1 << om_selected);
+            }
+            break;
+        case OM_HLDS:
+            if (record->event.pressed) om_buttons |= 1 << om_selected;
+            break;
+        case OM_RELS:
+            if (record->event.pressed) om_buttons &= ~(1 << om_selected);
+            break;
+        case OM_SEL1 ... OM_SEL8:
+            if (record->event.pressed) {
+                om_selected = keycode - OM_SEL1;
+                om_buttons  = 0;
+            }
+            break;
         case CS_LCTL: {
             // double tap toggles caps word
             static uint16_t last_lctl_press    = 0;
@@ -240,12 +263,23 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 #ifdef ENCODER_ENABLE
+// left scrolls vertically, right horizontally; nav gives volume and paging
 bool encoder_update_user(uint8_t index, bool clockwise) {
-    if (index == 0) {
-        tap_code(clockwise ? KC_VOLU : KC_VOLD);
-    } else {
-        tap_code(clockwise ? KC_PGDN : KC_PGUP);
+    if (IS_LAYER_ON(NAV)) {
+        if (index == 0) {
+            tap_code(clockwise ? KC_VOLU : KC_VOLD);
+        } else {
+            tap_code(clockwise ? KC_PGDN : KC_PGUP);
+        }
+        return false;
     }
+    report_mouse_t report = {.buttons = om_buttons};
+    if (index == 0) {
+        report.v = clockwise ? -1 : 1;
+    } else {
+        report.h = clockwise ? 1 : -1;
+    }
+    host_mouse_send(&report);
     return false;
 }
 #endif

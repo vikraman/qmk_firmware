@@ -46,4 +46,6 @@ autocorrect, sentence case, select word (thumb is Alt-Shift-Right),
 super leader, RGB. Magic rules live in flash (`magic.c`) since ram is
 2.5KB.
 
-Encoders: left volume, right page up/down.
+Encoders: left scrolls vertically, right horizontally (held mouse buttons
+stay held, so drag + scroll works); with Nav held, left is volume and right
+is page up/down.

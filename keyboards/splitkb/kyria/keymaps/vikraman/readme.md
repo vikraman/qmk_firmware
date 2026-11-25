@@ -12,8 +12,13 @@ bottom line has caps word, layer lock and the backspace share of the last
 ~250-500 presses, a rough error rate to watch while learning.
 
     qmk config user.keyboard=splitkb/kyria/rev1 user.keymap=vikraman
-    qmk compile
     qmk flash
+
+Flash each half on its own (TRRS out): plug it in while holding its top
+outer key (Tab on the left, \ on the right) to enter the bootloader, or
+press the PCB reset button. With the left half plugged in, Mouse +
+top-right key is QK_BOOT. The USB half is always treated as the left, so
+use the left half for typing.
 
 ## Layers
 

@@ -11,6 +11,12 @@
 #define HOLD_ON_OTHER_KEY_PRESS
 #define QUICK_TAP_TERM_PER_KEY
 
+// usb half is left; hold its top outer key while plugging in: bootloader
+#define BOOTMAGIC_ROW 0
+#define BOOTMAGIC_COLUMN 7
+#define BOOTMAGIC_ROW_RIGHT 4
+#define BOOTMAGIC_COLUMN_RIGHT 7
+
 // oled map sync
 #define SPLIT_LAYER_STATE_ENABLE
 #define SPLIT_MODS_ENABLE

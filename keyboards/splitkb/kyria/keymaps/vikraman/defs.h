@@ -15,5 +15,4 @@ enum custom_keycodes {
 
 enum tap_dance_codes {
     TD_BSPC,
-    TD_ESC_GRV,
 };

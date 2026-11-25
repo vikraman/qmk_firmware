@@ -35,8 +35,13 @@
 #define NUM_TAB LT(NUM, KC_TAB)
 #define SYM_ENT LT(SYM, KC_ENT)
 #define SYM_TAB LT(SYM, KC_TAB)
+#define NAV_ESC LT(NAV, KC_ESC)
+// tap: alt repeat
+#define MS_AREP LT(MOUSE, KC_F24)
+#define SELW LSA(KC_RGHT)
+#define BSPC TD(TD_BSPC)
 
-// encoder clicks
+// encoder clicks, outer thumb slot
 #define ENC_L OM_BTNS
 #define ENC_R OM_BTN3
 
@@ -46,11 +51,12 @@
 
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
+    // inner row fused with 2u thumbs, same keycode
     [QWERTY] = LAYOUT(
         SYM_TAB, KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                                            KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSLS,
         CS_LCTL, KC_A,    LC_S,    LA_D,    LG_F,    ME_G,                                            ME_H,    RG_J,    RA_K,    RC_L,    KC_SCLN, KC_QUOT,
-        CS_LSFT, KC_Z,    KC_X,    KC_C,    LS_V,    HY_B,    QK_REP,  ENC_L,       ENC_R,     QK_AREP, HY_N,    RS_M,    KC_COMM, KC_DOT,  KC_SLSH, CS_RSFT,
-                 TD(TD_ESC_GRV), MO(NAV), GU_SPC, NUM_TAB, MAGIC,                       LSA(KC_RGHT), TD(TD_BSPC), SYM_ENT, MO(MOUSE), CW_TOGG
+        CS_LSFT, KC_Z,    KC_X,    KC_C,    LS_V,    HY_B,    NUM_TAB, MAGIC,       SELW,    BSPC,    HY_N,    RS_M,    KC_COMM, KC_DOT,  KC_SLSH, CS_RSFT,
+                                   ENC_L,   NAV_ESC, GU_SPC,  NUM_TAB, MAGIC,       SELW,    BSPC,    SYM_ENT, MS_AREP, ENC_R
     ),
 
     [GRAPHITE] = LAYOUT(
@@ -63,29 +69,29 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [NUM] = LAYOUT(
         _______, KC_PERC, KC_MINS, KC_PLUS, KC_DLR,  KC_AMPR,                                         KC_EQL,  KC_7,    KC_8,    KC_9,    KC_CIRC, _______,
         _______, KC_EXLM, KC_COLN, KC_DOT,  KC_COMM, KC_PIPE,                                         A(KC_3), KC_1,    KC_2,    KC_3,    KC_UNDS, _______,
-        _______, KC_CIRC, KC_SLSH, KC_ASTR, KC_HASH, KC_TILD, _______, _______,     _______, _______, KC_AT,   KC_4,    KC_5,    KC_6,    KC_QUES, _______,
+        _______, KC_CIRC, KC_SLSH, KC_ASTR, KC_HASH, KC_TILD, _______, _______,     _______, KC_0,    KC_AT,   KC_4,    KC_5,    KC_6,    KC_QUES, _______,
                                    _______, _______, KC_BSLS, _______, _______,     _______, KC_0,    KC_1,    _______, _______
     ),
 
     [SYM] = LAYOUT(
         _______, KC_DLR,  KC_EXLM, KC_DQUO, KC_AMPR, KC_HASH,                                         KC_EQL,  KC_RCBR, KC_LCBR, KC_CIRC, KC_SCLN, _______,
         KC_GRV,  KC_PIPE, KC_LABK, KC_MINS, KC_RABK, KC_EQL,                                          KC_LABK, KC_RPRN, KC_LPRN, KC_TILD, KC_UNDS, _______,
-        _______, KC_CIRC, KC_SCLN, KC_DOT,  KC_COMM, KC_TILD, _______, _______,     _______, _______, KC_RABK, KC_RBRC, KC_LBRC, KC_EXLM, KC_QUES, _______,
+        _______, KC_CIRC, KC_SCLN, KC_DOT,  KC_COMM, KC_TILD, KC_SLSH, _______,     _______, _______, KC_RABK, KC_RBRC, KC_LBRC, KC_EXLM, KC_QUES, _______,
                                    _______, _______, KC_BSLS, KC_SLSH, _______,     _______, _______, _______, _______, _______
     ),
 
     [NAV] = LAYOUT(
         G(KC_TAB),  KC_PGUP, G(KC_LBRC), KC_UP,      G(KC_RBRC), QK_LLCK,                                         _______, _______, _______, _______, _______, _______,
         C(KC_LALT), KC_PGDN, KC_LEFT,    KC_DOWN,    KC_RGHT,    KC_DEL,                                          _______, _______, _______, _______, _______, _______,
-        G(KC_GRV),  _______, KC_HOME,    ST_MACRO_0, KC_END,     KC_ENT,  _______, KC_MUTE,     KC_MPLY, _______, _______, _______, _______, _______, _______, _______,
-                                         _______,    _______,    _______, _______, _______,     _______, KC_0,    KC_1,    _______, _______
+        G(KC_GRV),  _______, KC_HOME,    ST_MACRO_0, KC_END,     KC_ENT,  _______, _______,     _______, KC_0,    _______, _______, _______, _______, _______, _______,
+                                         KC_MUTE,    _______,    _______, _______, _______,     _______, KC_0,    KC_1,    _______, KC_MPLY
     ),
 
     [MOUSE] = LAYOUT(
         QK_LLCK, OM_W_U,  OM_BTNS, OM_U,    OM_DBLS, OM_FAST,                                         KC_MPRV, KC_F7,   KC_F8,   KC_F9,   KC_F10,  QK_BOOT,
-        _______, OM_W_D,  OM_L,    OM_D,    OM_R,    OM_SLOW,                                         KC_MPLY, KC_F4,   KC_F5,   KC_F6,   KC_F11,  KC_NO,
-        _______, OM_RELS, OM_HLDS, OM_SEL1, OM_SEL2, OM_SEL3, TO(GRAPHITE), _______, _______, TO(QWERTY), KC_MNXT, KC_F1, KC_F2, KC_F3, KC_F12, KC_NO,
-                                   EE_CLR,  QK_RBT,  KC_MUTE, _______, _______,     _______, _______, _______, _______, _______
+        _______, OM_W_D,  OM_L,    OM_D,    OM_R,    OM_SLOW,                                         KC_MPLY, KC_F4,   KC_F5,   KC_F6,   KC_F11,  TO(GRAPHITE),
+        _______, OM_RELS, OM_HLDS, OM_SEL1, OM_SEL2, OM_SEL3, _______, _______,     _______, _______, KC_MNXT, KC_F1,   KC_F2,   KC_F3,   KC_F12,  TO(QWERTY),
+                                   _______, EE_CLR,  QK_RBT,  _______, _______,     _______, _______, _______, _______, _______
     ),
 };
 
@@ -93,7 +99,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
     'L', 'L', 'L', 'L', 'L', 'L',                     'R', 'R', 'R', 'R', 'R', 'R',
     'L', 'L', 'L', 'L', 'L', 'L',                     'R', 'R', 'R', 'R', 'R', 'R',
-    'L', 'L', 'L', 'L', 'L', 'L', 'L', 'L', 'R', 'R', 'R', 'R', 'R', 'R', 'R', 'R',
+    'L', 'L', 'L', 'L', 'L', 'L', '*', '*', '*', '*', 'R', 'R', 'R', 'R', 'R', 'R',
                    '*', '*', '*', '*', '*', '*', '*', '*', '*', '*'
 );
 // clang-format on
@@ -112,7 +118,7 @@ bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t *tap_hold_record, u
 
 // magic falls back to repeat, so never remember it
 bool remember_last_key_user(uint16_t keycode, keyrecord_t *record, uint8_t *remembered_mods) {
-    return keycode != MAGIC;
+    return keycode != MAGIC && keycode != MS_AREP;
 }
 
 uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
@@ -127,7 +133,7 @@ typedef struct {
 
 enum { SINGLE_TAP = 1, SINGLE_HOLD, DOUBLE_TAP, DOUBLE_HOLD, DOUBLE_SINGLE_TAP, MORE_TAPS };
 
-static tap td_state[2];
+static tap td_state[1];
 
 static uint8_t td_step(tap_dance_state_t *state) {
     if (state->count == 1) {
@@ -188,25 +194,8 @@ static void td_bspc_reset(tap_dance_state_t *state, void *user_data) {
     td_state[TD_BSPC].step = 0;
 }
 
-static void td_esc_grv_finished(tap_dance_state_t *state, void *user_data) {
-    td_state[TD_ESC_GRV].step = td_step(state);
-    switch (td_state[TD_ESC_GRV].step) {
-        case SINGLE_TAP:
-            tap_code16(KC_ESC);
-            break;
-        case SINGLE_HOLD:
-            tap_code16(KC_GRV);
-            break;
-    }
-}
-
-static void td_esc_grv_reset(tap_dance_state_t *state, void *user_data) {
-    td_state[TD_ESC_GRV].step = 0;
-}
-
 tap_dance_action_t tap_dance_actions[] = {
     [TD_BSPC]    = ACTION_TAP_DANCE_FN_ADVANCED(on_td_bspc, td_bspc_finished, td_bspc_reset),
-    [TD_ESC_GRV] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, td_esc_grv_finished, td_esc_grv_reset),
 };
 
 // orbital button mirror for wheel reports
@@ -218,6 +207,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     magic_update_buffer(keycode, record);
 
     switch (keycode) {
+        case MS_AREP:
+            if (record->tap.count) {
+                alt_repeat_key_invoke(&record->event);
+                return false;
+            }
+            break;
         case OM_BTN1 ... OM_BTN8:
             if (record->event.pressed) {
                 om_buttons |= 1 << (keycode - OM_BTN1);

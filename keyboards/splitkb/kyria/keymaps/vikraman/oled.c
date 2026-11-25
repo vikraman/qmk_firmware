@@ -42,9 +42,9 @@ static const label_t labels[] PROGMEM = {
     {KC_LALT, "Alt"}, {KC_GRV, " ` "},
     {A(KC_3), "GBP"},
     {MAGIC, "Mag"}, {ST_MACRO_0, "Wrd"},
-    {QK_REP, "Rep"}, {QK_AREP, "ARp"}, {QK_LLCK, "Lck"}, {CW_TOGG, "Cap"},
+    {LT(MOUSE, KC_F24), "ARM"}, {QK_LLCK, "Lck"},
     {QK_BOOT, "Bt!"}, {QK_RBT, "Rb!"}, {EE_CLR, "EE!"},
-    {TD(TD_ESC_GRV), "Esc"}, {TD(TD_BSPC), "Bsp"}, {LSA(KC_RGHT), "Sel"},
+    {TD(TD_BSPC), "Bsp"}, {LSA(KC_RGHT), "Sel"},
     {OM_U, "M" UP_ " "}, {OM_D, "M" DN_ " "}, {OM_L, "M" LT_ " "}, {OM_R, "M" RT_ " "},
     {OM_W_U, "W" UP_ " "}, {OM_W_D, "W" DN_ " "},
     {OM_BTNS, "Clk"}, {OM_BTN3, "Mid"}, {OM_DBLS, "Dbl"}, {OM_HLDS, "Hld"}, {OM_RELS, "Rel"},
@@ -214,11 +214,7 @@ bool oled_task_user(void) {
         }
     }
 
-    // inner pair
-    draw_key(layer, left, 2, 1, 18, 4);
-    draw_key(layer, left, 2, 0, 18, 5);
-
-    // thumbs
+    // thumbs, inner row is fused into the 2u pair
     for (uint8_t i = 0; i < 5; i++) {
         draw_key(layer, left, 3, 4 - i, 6 + i * 3, 6);
     }

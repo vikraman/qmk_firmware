@@ -78,7 +78,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         G(KC_TAB),  KC_PGUP, G(KC_LBRC), KC_UP,      G(KC_RBRC), QK_LLCK,                                         _______, _______, _______, _______, _______, _______,
         C(KC_LALT), KC_PGDN, KC_LEFT,    KC_DOWN,    KC_RGHT,    KC_DEL,                                          _______, _______, _______, _______, _______, _______,
         G(KC_GRV),  _______, KC_HOME,    ST_MACRO_0, KC_END,     KC_ENT,  _______, KC_MUTE,     KC_MPLY, _______, _______, _______, _______, _______, _______, _______,
-                                         _______,    _______,    _______, _______, _______,     _______, _______, _______, _______, _______
+                                         _______,    _______,    _______, _______, _______,     _______, KC_0,    KC_1,    _______, _______
     ),
 
     [MOUSE] = LAYOUT(
@@ -105,18 +105,14 @@ void keyboard_post_init_user(void) {
 
 // chordal hold exceptions
 bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t *tap_hold_record, uint16_t other_keycode, keyrecord_t *other_record) {
-    // same mod both hands, roll
-    if (IS_QK_MOD_TAP(tap_hold_keycode) && IS_QK_MOD_TAP(other_keycode)) {
-        // drop left/right bit
-        uint8_t mods_a = QK_MOD_TAP_GET_MODS(tap_hold_keycode) & 0x0F;
-        uint8_t mods_b = QK_MOD_TAP_GET_MODS(other_keycode) & 0x0F;
-        if (mods_a == mods_b) {
-            return false;
-        }
-    }
     // hrms never chord
     if (IS_QK_MOD_TAP(tap_hold_keycode)) return false;
     return get_chordal_hold_default(tap_hold_record, other_record);
+}
+
+// magic falls back to repeat, so never remember it
+bool remember_last_key_user(uint16_t keycode, keyrecord_t *record, uint8_t *remembered_mods) {
+    return keycode != MAGIC;
 }
 
 uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
@@ -126,7 +122,6 @@ uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
 }
 
 typedef struct {
-    bool    is_press_action;
     uint8_t step;
 } tap;
 
@@ -217,6 +212,7 @@ tap_dance_action_t tap_dance_actions[] = {
 // orbital button mirror for wheel reports
 static uint8_t om_buttons  = 0;
 static uint8_t om_selected = 0;
+static uint16_t om_dbls_time = 0;
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     magic_update_buffer(keycode, record);
@@ -241,6 +237,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             break;
         case OM_RELS:
             if (record->event.pressed) om_buttons &= ~(1 << om_selected);
+            break;
+        case OM_DBLS:
+            if (record->event.pressed) om_dbls_time = timer_read();
             break;
         case OM_SEL1 ... OM_SEL8:
             if (record->event.pressed) {
@@ -284,6 +283,8 @@ bool encoder_update_user(uint8_t index, bool clockwise) {
         }
         return false;
     }
+    // skip while a double click is in flight
+    if (timer_elapsed(om_dbls_time) < 150) return false;
     report_mouse_t report = {.buttons = om_buttons};
     if (index == 0) {
         report.v = clockwise ? -1 : 1;

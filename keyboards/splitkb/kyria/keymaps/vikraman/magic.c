@@ -6,7 +6,7 @@
 #include "magic.h"
 #include <string.h>
 
-#define MAGIC_BUF_SIZE 24
+#define MAGIC_BUF_SIZE 3
 static char magic_buf[MAGIC_BUF_SIZE + 1] = {0};
 
 static void magic_buf_push(char c) {
@@ -185,7 +185,7 @@ void magic_update_buffer(uint16_t keycode, keyrecord_t *record) {
         return; // keep cycle
     }
     cycle_active = false;
-    if (keycode == KC_BSPC) {
+    if (keycode == KC_BSPC || keycode == TD(TD_BSPC)) {
         magic_buf_pop();
         return;
     }

@@ -14,15 +14,13 @@
 // oled map sync
 #define SPLIT_LAYER_STATE_ENABLE
 #define SPLIT_MODS_ENABLE
-#define SPLIT_OLED_ENABLE
 
 #define OLED_FONT_H "keyboards/splitkb/kyria/keymaps/vikraman/font.c"
-#define OLED_FONT_END 127
+#define OLED_FONT_START 0x18
+#define OLED_FONT_END 0x7E
 
 // size
 #define LAYER_STATE_8BIT
 #undef LOCKING_SUPPORT_ENABLE
 #undef LOCKING_RESYNC_ENABLE
 #define NO_MUSIC_MODE
-// no reconnect throttle
-#define SPLIT_CONNECTION_CHECK_TIMEOUT 0

@@ -147,7 +147,8 @@ static void label_for(uint16_t kc, char out[3]) {
 }
 
 static uint8_t display_layer(void) {
-    return get_highest_layer(layer_state | default_layer_state);
+    uint8_t layer = get_highest_layer(layer_state | default_layer_state);
+    return layer > MOUSE ? MOUSE : layer;
 }
 
 // graphite falls through to qwerty
@@ -174,9 +175,7 @@ static void draw_key(uint8_t layer, bool left, uint8_t row, uint8_t col, uint8_t
 
 static void draw_header(uint8_t layer) {
     oled_set_cursor(0, 0);
-    char name[9];
-    strcpy_P(name, layer_names[layer]);
-    oled_write(name, true);
+    oled_write_P(layer_names[layer], true);
 
     // mods
     uint8_t mods = get_mods() | get_oneshot_mods();
@@ -193,10 +192,6 @@ static void draw_status(uint8_t layer) {
     oled_set_cursor(0, 7);
     oled_write_P(is_caps_word_on() ? PSTR("CAPS ") : PSTR("     "), false);
     oled_write_P(is_layer_locked(layer) ? PSTR("LOCK") : PSTR("    "), false);
-}
-
-oled_rotation_t oled_init_user(oled_rotation_t rotation) {
-    return OLED_ROTATION_180;
 }
 
 bool oled_task_user(void) {

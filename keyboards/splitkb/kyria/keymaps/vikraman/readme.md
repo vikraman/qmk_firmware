@@ -6,7 +6,7 @@ and tap dances), squeezed onto the stock Elite-C (ATmega32U4, 28KB).
 Each OLED draws a live map of its own half for the active layer: header
 with the layer name and held mods, a 3-char label per key, and caps word
 and layer lock on the master half. Transparent keys are blank, so only
-what the layer adds shows up.
+what the layer adds shows up (Graphite shows the QWERTY keys under it).
 
     qmk config user.keyboard=splitkb/kyria/rev1 user.keymap=vikraman
     qmk compile

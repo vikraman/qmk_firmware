@@ -43,7 +43,8 @@
 
 // encoder clicks, outer thumb slot
 #define ENC_L OM_BTNS
-#define ENC_R OM_DBLS
+// btn2 is the macos two-finger click
+#define ENC_R OM_BTN2
 
 #define CS_LCTL OSM(MOD_LCTL)
 #define CS_LSFT OSM(MOD_LSFT)

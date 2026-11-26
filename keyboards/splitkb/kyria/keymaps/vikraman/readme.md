@@ -3,17 +3,20 @@
 Port of my ZSA Moonlander layout (same layer numbers, home row mods, thumbs
 and tap dances), squeezed onto the stock Elite-C (ATmega32U4, 28KB).
 
-Each OLED draws a live map of its own half for the active layer: header
-with the layer name and held mods, a 3-char label per key, and held keys
-shown inverted, so you can see where your fingers landed. Thumbs (and the
-top-left Tab/Sym) show the tap on one line and the hold (Nav, Num, Sym,
-Mse, Gui) under or over it; home row mods show the letter plus a lowercase
-mod initial. Shortcuts are named (App = Cmd-Tab, Bck/Fwd = Cmd-[/],
-Win = Cmd-`, ->Gr / ->Qw switch layout). Transparent keys are blank, so
-only what the layer adds shows up (Graphite shows the QWERTY keys under
-it). Line 5 on the master half has caps word, layer lock and the
-backspace share of the last ~250-500 presses, a rough error rate to watch
-while learning.
+Each OLED draws a live map of its own half for the active layer. On
+QWERTY the keycaps already carry the letters, so plain keys are blank and
+only holds show: Ctl Alt Cmd Meh on the home row, Sft Hyp below, the
+thumb holds (Nav, Num, Sym, Mse, Cmd) under each thumb's tap. Other
+layers show every key they define (Graphite shows its letters, since the
+caps are QWERTY); shortcuts are named (App = Cmd-Tab, Bck/Fwd = Cmd-[/],
+Win = Cmd-`, ->Gr / ->Qw switch layout). Keys that do something are
+checkerboarded, blank keys stay dark, and held keys invert, so you see
+where your fingers landed. The left header is the layer name, the right
+header is Ctl Alt Cmd Sft, each inverted while held (home row mods and
+one-shots included). Line 5 on the master half has caps word, layer lock
+and bsp NN%, the backspace share of the last ~250-500 presses.
+On QWERTY and Graphite the right half also shows how to reach each
+layer: Nav=Esc Num=Tab above the grid, Sym=Ent Mse=ARp below it.
 
     qmk config user.keyboard=splitkb/kyria/rev1 user.keymap=vikraman
     qmk flash
@@ -31,7 +34,7 @@ use the left half for typing.
 Tab/Sym   Q    W    E    R    T                      Y    U    I    O    P    \
 1shCtl    A   S^c  D^a  F^g  G^m                    H^m  J^g  K^a  L^c   ;    '
 1shSft    Z    X    C   V^s  B^h                     N^h  M^s   ,    .    /  1shSft
-     Click  Esc/Nav  Spc/Gui [Tab/Num][Magic]   [SelW][Bspc] Ent/Sym ARep/Ms  DblClk
+     Click  Esc/Nav  Spc/Cmd [Tab/Num][Magic]   [SelW][Bspc] Ent/Sym ARep/Ms  RgtClk
      (encoder)                \_ 2u thumbs, fused with the inner row _/       (encoder)
 
 1 GRAPHITE
@@ -64,7 +67,7 @@ super leader, RGB. Magic rules live in flash (`magic.c`) since ram is
 Thumbs: the inner bottom-row keys and the two inner thumb keys are fused
 into two vertical 2u keys per hand; both matrix positions get the same
 keycode. Encoders sit in the outermost thumb slot; clicks are left click
-(orbital selected button) and double click. Rep is gone (Magic falls back
+(orbital selected button) and right click (two-finger click). Rep is gone (Magic falls back
 to repeat), caps word is double-tap Ctrl. Turning moves the cursor: left
 encoder horizontally, right vertically, 2 px per detent ramping to 64 px
 when spun fast. Hold the left click while turning to drag. With Mouse held

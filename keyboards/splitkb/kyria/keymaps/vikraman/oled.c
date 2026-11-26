@@ -19,8 +19,9 @@ static const char layer_names[][9] PROGMEM = {
     [QWERTY] = " QWERTY ", [GRAPHITE] = "GRAPHITE", [NUM] = "  NUM   ", [SYM] = "  SYM   ", [NAV] = "  NAV   ", [MOUSE] = " MOUSE  ",
 };
 
-// layer suffixes
-static const char layer_chars[] PROGMEM = "QGNSVM";
+// short layer and mod names
+static const char layer_short[] PROGMEM = "QweGraNumSymNavMse";
+static const char mod_names[] PROGMEM   = "HypMehGuiAltCtlSft";
 
 // kc_enter..kc_slash
 static const char basic_chars[] PROGMEM = "\0\0\0\0 -=[]\\#;'`,./";
@@ -39,10 +40,11 @@ static const label_t labels[] PROGMEM = {
     {KC_UP, " " UP_ " "}, {KC_DOWN, " " DN_ " "}, {KC_LEFT, " " LT_ " "}, {KC_RGHT, " " RT_ " "},
     {KC_MUTE, "Mut"}, {KC_VOLU, "Vo+"}, {KC_VOLD, "Vo-"},
     {KC_MPLY, "Ply"}, {KC_MNXT, "Nxt"}, {KC_MPRV, "Prv"},
-    {KC_LALT, "Alt"}, {KC_GRV, " ` "},
+    {KC_GRV, " ` "},
+    {G(KC_TAB), "App"}, {G(KC_LBRC), "Bck"}, {G(KC_RBRC), "Fwd"}, {G(KC_GRV), "Win"}, {C(KC_LALT), "C+A"},
     {A(KC_3), "GBP"},
     {MAGIC, "Mag"}, {ST_MACRO_0, "Wrd"},
-    {LT(MOUSE, KC_F24), "ARM"}, {QK_LLCK, "Lck"},
+    {KC_F24, "ARp"}, {QK_LLCK, "Lck"},
     {QK_BOOT, "Bt!"}, {QK_RBT, "Rb!"}, {EE_CLR, "EE!"},
     {TD(TD_BSPC), "Bsp"}, {LSA(KC_RGHT), "Sel"},
     {OM_U, "M" UP_ " "}, {OM_D, "M" DN_ " "}, {OM_L, "M" LT_ " "}, {OM_R, "M" RT_ " "},
@@ -53,17 +55,18 @@ static const label_t labels[] PROGMEM = {
 };
 // clang-format on
 
-static char mod_char(uint8_t mods) {
-    if ((mods & 0x0F) == 0x0F) return 'h';
-    if ((mods & 0x0F) == 0x07) return 'm';
-    if (mods & MOD_LGUI) return 'g';
-    if (mods & MOD_LALT) return 'a';
-    if (mods & MOD_LCTL) return 'c';
-    return 's';
+// index into mod_names
+static uint8_t mod_idx(uint8_t mods) {
+    if ((mods & 0x0F) == 0x0F) return 0;
+    if ((mods & 0x0F) == 0x07) return 1;
+    if (mods & MOD_LGUI) return 2;
+    if (mods & MOD_LALT) return 3;
+    if (mods & MOD_LCTL) return 4;
+    return 5;
 }
 
-// 3-char label
-static void label_for(uint16_t kc, char out[3]) {
+// 3-char label; with hold set, tap-hold keys put their hold name there
+static void label_for(uint16_t kc, char out[3], char *hold) {
     out[0] = out[1] = out[2] = ' ';
 
     for (uint8_t i = 0; i < ARRAY_SIZE(labels); i++) {
@@ -106,42 +109,37 @@ static void label_for(uint16_t kc, char out[3]) {
                     return;
                 }
             }
-            // mod chord, e.g. G[
-            char base[3];
-            label_for(basic, base);
-            out[0] = mod_char(QK_MODS_GET_MODS(kc)) - 32;
-            out[1] = base[0] == ' ' ? base[1] : base[0];
-            out[2] = base[0] == ' ' ? base[2] : base[1];
+            // other chords are in labels
             return;
         }
         case QK_MOD_TAP ... QK_MOD_TAP_MAX:
         case QK_LAYER_TAP ... QK_LAYER_TAP_MAX: {
-            // tap label + hold char
+            const char *name = IS_QK_MOD_TAP(kc) ? &mod_names[mod_idx(QK_MOD_TAP_GET_MODS(kc)) * 3] : &layer_short[QK_LAYER_TAP_GET_LAYER(kc) * 3];
+            if (hold) {
+                // tap here, hold on its own line
+                label_for(kc & 0xFF, out, NULL);
+                memcpy_P(hold, name, 3);
+                return;
+            }
+            // tap + lowercase hold initial
             char tap[3];
-            label_for(kc & 0xFF, tap);
+            label_for(kc & 0xFF, tap, NULL);
             if (tap[0] == ' ') {
                 out[1] = tap[1];
             } else {
                 out[0] = tap[0];
                 out[1] = tap[1];
             }
-            out[2] = IS_QK_MOD_TAP(kc) ? mod_char(QK_MOD_TAP_GET_MODS(kc)) : pgm_read_byte(&layer_chars[QK_LAYER_TAP_GET_LAYER(kc)]);
+            out[2] = pgm_read_byte(name) | 0x20;
             return;
         }
         case QK_ONE_SHOT_MOD ... QK_ONE_SHOT_MOD_MAX:
             memcpy_P(out, (QK_ONE_SHOT_MOD_GET_MODS(kc) & MOD_LCTL) ? PSTR("Ctl") : PSTR("Sft"), 3);
             return;
-        case QK_MOMENTARY ... QK_MOMENTARY_MAX:
-            out[0] = 'm';
-            out[1] = pgm_read_byte(&layer_chars[QK_MOMENTARY_GET_LAYER(kc)]);
-            return;
-        case QK_TOGGLE_LAYER ... QK_TOGGLE_LAYER_MAX:
-            out[0] = 't';
-            out[1] = pgm_read_byte(&layer_chars[QK_TOGGLE_LAYER_GET_LAYER(kc)]);
-            return;
         case QK_TO ... QK_TO_MAX:
+            // switch to, e.g. ->Gr
             out[0] = RT_[0];
-            out[1] = pgm_read_byte(&layer_chars[QK_TO_GET_LAYER(kc)]);
+            memcpy_P(&out[1], &layer_short[QK_TO_GET_LAYER(kc) * 3], 2);
             return;
     }
 }
@@ -160,19 +158,24 @@ static uint16_t key_at(uint8_t layer, uint8_t row, uint8_t col) {
     return kc;
 }
 
-// left coords, right mirrored, checkerboard cells
-static void draw_key(uint8_t layer, bool left, uint8_t row, uint8_t col, uint8_t x, uint8_t y) {
-    char s[4];
+// left coords, right mirrored, checkerboard cells; hy is the hold line, 0 for none
+static void draw_key(uint8_t layer, bool left, uint8_t row, uint8_t col, uint8_t x, uint8_t y, uint8_t hy) {
+    char s[4], h[4] = "   ";
     if (!left) {
         row += 4;
         x = 18 - x;
     }
-    label_for(key_at(layer, row, col), s);
+    label_for(key_at(layer, row, col), s, hy ? h : NULL);
     s[3] = '\0';
     // held keys flip, 2u switch may sit in the row above
     bool held = matrix_is_on(row, col) || ((row & 3) == 3 && col < 2 && matrix_is_on(row - 1, col));
+    bool inv  = (((x / 3) + y) & 1) ^ held;
     oled_set_cursor(x, y);
-    oled_write(s, (((x / 3) + y) & 1) ^ held);
+    oled_write(s, inv);
+    if (hy && h[0] != ' ') {
+        oled_set_cursor(x, hy);
+        oled_write(h, inv);
+    }
 }
 
 static void draw_header(uint8_t layer) {
@@ -191,7 +194,7 @@ static void draw_header(uint8_t layer) {
 static void draw_status(uint8_t layer) {
     // master only
     if (!is_keyboard_master()) return;
-    oled_set_cursor(0, 7);
+    oled_set_cursor(0, 5);
     oled_write_P(is_caps_word_on() ? PSTR("CAPS ") : PSTR("     "), false);
     oled_write_P(is_layer_locked(layer) ? PSTR("LOCK") : PSTR("    "), false);
     uint8_t p = bspc_rate();
@@ -201,8 +204,13 @@ static void draw_status(uint8_t layer) {
         s[0] = s[0] == ' ' ? '1' : s[0] + 1;
     }
     s[1] = '0' + p;
-    oled_set_cursor(16, 7);
+    oled_set_cursor(16, 5);
     oled_write(s, false);
+}
+
+// usb suspends during enumeration and turns the oled off, nothing redraws to wake it
+void suspend_wakeup_init_user(void) {
+    oled_on();
 }
 
 bool oled_task_user(void) {
@@ -218,16 +226,16 @@ bool oled_task_user(void) {
 
     draw_header(layer);
 
-    // main 3x6
+    // main 3x6, top row holds above
     for (uint8_t r = 0; r < 3; r++) {
         for (uint8_t i = 0; i < 6; i++) {
-            draw_key(layer, left, r, 7 - i, i * 3, 2 + r);
+            draw_key(layer, left, r, 7 - i, i * 3, 2 + r, r ? 0 : 1);
         }
     }
 
-    // thumbs, inner row is fused into the 2u pair
+    // thumbs, holds below; inner row is fused into the 2u pair
     for (uint8_t i = 0; i < 5; i++) {
-        draw_key(layer, left, 3, 4 - i, 6 + i * 3, 6);
+        draw_key(layer, left, 3, 4 - i, 6 + i * 3, 6, 7);
     }
 
     draw_status(layer);

@@ -5,11 +5,15 @@ and tap dances), squeezed onto the stock Elite-C (ATmega32U4, 28KB).
 
 Each OLED draws a live map of its own half for the active layer: header
 with the layer name and held mods, a 3-char label per key, and held keys
-shown inverted, so you can see where your fingers landed and which thumb
-holds which layer. Transparent keys are blank, so only what the layer adds
-shows up (Graphite shows the QWERTY keys under it). The master half's
-bottom line has caps word, layer lock and the backspace share of the last
-~250-500 presses, a rough error rate to watch while learning.
+shown inverted, so you can see where your fingers landed. Thumbs (and the
+top-left Tab/Sym) show the tap on one line and the hold (Nav, Num, Sym,
+Mse, Gui) under or over it; home row mods show the letter plus a lowercase
+mod initial. Shortcuts are named (App = Cmd-Tab, Bck/Fwd = Cmd-[/],
+Win = Cmd-`, ->Gr / ->Qw switch layout). Transparent keys are blank, so
+only what the layer adds shows up (Graphite shows the QWERTY keys under
+it). Line 5 on the master half has caps word, layer lock and the
+backspace share of the last ~250-500 presses, a rough error rate to watch
+while learning.
 
     qmk config user.keyboard=splitkb/kyria/rev1 user.keymap=vikraman
     qmk flash
@@ -27,7 +31,7 @@ use the left half for typing.
 Tab/Sym   Q    W    E    R    T                      Y    U    I    O    P    \
 1shCtl    A   S^c  D^a  F^g  G^m                    H^m  J^g  K^a  L^c   ;    '
 1shSft    Z    X    C   V^s  B^h                     N^h  M^s   ,    .    /  1shSft
-     Click  Esc/Nav  Spc/Gui [Tab/Num][Magic]   [SelW][Bspc] Ent/Sym ARep/Ms  MidClk
+     Click  Esc/Nav  Spc/Gui [Tab/Num][Magic]   [SelW][Bspc] Ent/Sym ARep/Ms  DblClk
      (encoder)                \_ 2u thumbs, fused with the inner row _/       (encoder)
 
 1 GRAPHITE
@@ -48,7 +52,7 @@ Tab/Sym   Q    W    E    R    T                      Y    U    I    O    P    \
 
 5 MOUSE    orbital mouse on the left, media + F1-F12 on the right,
            ->Graphite / ->Qwerty on the right outer column,
-           eeclr / reboot on left thumbs, encoder clicks stay mouse clicks
+           eeclr / reboot on left thumbs, encoders scroll
 ```
 
 ## Dropped vs moonlander (flash)
@@ -60,7 +64,9 @@ super leader, RGB. Magic rules live in flash (`magic.c`) since ram is
 Thumbs: the inner bottom-row keys and the two inner thumb keys are fused
 into two vertical 2u keys per hand; both matrix positions get the same
 keycode. Encoders sit in the outermost thumb slot; clicks are left click
-(orbital selected button) and middle click. Rep is gone (Magic falls back
-to repeat), caps word is double-tap Ctrl. Turning: left scrolls vertically, right horizontally (held mouse buttons
-stay held, so drag + scroll works); with Nav held, left is volume and right
-is page up/down, and the clicks are mute and play/pause.
+(orbital selected button) and double click. Rep is gone (Magic falls back
+to repeat), caps word is double-tap Ctrl. Turning moves the cursor: left
+encoder horizontally, right vertically, 2 px per detent ramping to 64 px
+when spun fast. Hold the left click while turning to drag. With Mouse held
+they scroll; with Nav held, left is volume and right is page up/down, and
+the clicks are mute and play/pause.

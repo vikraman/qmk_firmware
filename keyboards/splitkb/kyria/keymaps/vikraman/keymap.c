@@ -43,7 +43,7 @@
 
 // encoder clicks, outer thumb slot
 #define ENC_L OM_BTNS
-#define ENC_R OM_BTN3
+#define ENC_R OM_DBLS
 
 #define CS_LCTL OSM(MOD_LCTL)
 #define CS_LSFT OSM(MOD_LSFT)
@@ -286,8 +286,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 #ifdef ENCODER_ENABLE
-// scroll, nav: volume/paging
+// cursor x/y, mouse: scroll, nav: volume/paging
 bool encoder_update_user(uint8_t index, bool clockwise) {
+    static uint16_t last  = 0;
+    static uint8_t  accel = 0;
     if (IS_LAYER_ON(NAV)) {
         if (index == 0) {
             tap_code(clockwise ? KC_VOLU : KC_VOLD);
@@ -299,10 +301,27 @@ bool encoder_update_user(uint8_t index, bool clockwise) {
     // skip while a double click is in flight
     if (timer_elapsed(om_dbls_time) < 150) return false;
     report_mouse_t report = {.buttons = om_buttons};
-    if (index == 0) {
-        report.v = clockwise ? -1 : 1;
+    if (IS_LAYER_ON(MOUSE)) {
+        if (index == 0) {
+            report.v = clockwise ? -1 : 1;
+        } else {
+            report.h = clockwise ? 1 : -1;
+        }
     } else {
-        report.h = clockwise ? 1 : -1;
+        // fast spins ramp 2..64 px per detent
+        if (timer_elapsed(last) < 80) {
+            if (accel < 5) accel++;
+        } else {
+            accel = 0;
+        }
+        last         = timer_read();
+        int8_t step = (int8_t)(2 << accel);
+        if (!clockwise) step = -step;
+        if (index == 0) {
+            report.x = step;
+        } else {
+            report.y = step;
+        }
     }
     host_mouse_send(&report);
     return false;

@@ -50,13 +50,15 @@ static bool key_group_rgb(uint16_t kc, uint8_t rgb[3]) {
         case KC_ENT:
         case ST_MACRO_0:
         case SELW:
+        case WD_BACK:
+        case WD_FWD:
+        case WD_BSPC:
             GROUP(0xFF, 0x99, 0x00);
 
         // clicks
         case OM_BTNS:
         case OM_BTN1:
         case OM_BTN2:
-        case OM_BTN3:
         case OM_DBLS:
         case OM_HLDS:
         case OM_RELS:
@@ -78,10 +80,9 @@ static bool key_group_rgb(uint16_t kc, uint8_t rgb[3]) {
 
         // window management
         case G(KC_GRV):
-        case G(KC_TAB):
+        case CMD_TAB:
         case G(KC_LBRC):
         case G(KC_RBRC):
-        case C(KC_LALT):
             GROUP(0xAA, 0x00, 0xFF);
 
         // plain mods

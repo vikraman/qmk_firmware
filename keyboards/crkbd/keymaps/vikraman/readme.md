@@ -9,8 +9,8 @@ Design goals:
   thumb.
 - Hyper and Meh sit where Karabiner puts them on the MacBook: hold Space for
   Hyper, hold Tab for Meh.
-- The outer left thumb key, which needs the thumb to curl inward, only gets
-  light use (Esc/Nav).
+- The outer left thumb key, which needs the thumb to curl inward, is a plain
+  Esc and is never held. Nav and Cmd are held with the right thumb.
 - The OLEDs and RGB act as a live map of the current layer while you learn it.
 
 ## Build and flash
@@ -40,14 +40,17 @@ The USB half is always the left one; there's no `EE_HANDS`.
 ```
 Tab^◇  Q    W    E    R    T          Y    U    I    O    P    \
 OS⌃    A    S^⌃  D^⌥  F^⌘  G          H    J^⌘  K^⌥  L^⌃  ;    '
-OS⇧    Z    X    C    V^⇧  B          N    M^⇧  ,    .    /    OS⇧
-              Esc^Nav Tab^Num Spc^✦    Bspc  Ent^Sym  Magic^Mouse
+OS⇧    Z    X    C    V^⇧  B          N    M^⇧  ,    .    /    OS⌘
+              Esc  Tab^Num  Spc^✦      Bspc^Nav  Ent^Sym  Magic^⌘
 ```
 
 - The two inner 1.5u thumb keys are Space (left) and Bspc (right).
-- Bspc is a tap dance: double-tap deletes a word, three or more taps repeat it.
+- Tap Bspc then hold it to auto-repeat. Word-delete (⌥⌫) is on NAV.
+- Hold Magic for Cmd. That's the MacBook's right-Cmd spot, and in Doom
+  Emacs it's also Meta.
 - Magic completes words and falls back to repeat (see `magic.c`).
-- Double-tap OS⌃ to toggle Caps Word.
+- Double-tap OS⌃ to toggle Caps Word. Emacs prefixes like `C-c C-c` don't
+  trigger it.
 
 ### GRAPHITE (`TO` from the mouse layer)
 
@@ -63,7 +66,7 @@ OS⇧    Z    X    C    V^⇧  B          N    M^⇧  ,    .    /    OS⇧
        %    -    +    $    &          =    7    8    9    ^
        !    :    .    ,    |          £    1    2    3    _
        ^    /    *    #    ~          @    4    5    6    ?
-                       \ on Spc        0 on Bspc, 1 on Ent
+                                       0 on Bspc
 ```
 
 ### SYM (hold Ent)
@@ -75,28 +78,33 @@ OS⇧    Z    X    C    V^⇧  B          N    M^⇧  ,    .    /    OS⇧
                   / on Tab, \ on Spc
 ```
 
-### NAV (hold Esc)
+### NAV (hold Bspc)
 
 ```
-App    PgU  Back Up   Fwd  Lock       Ldr  SelW Rep  ARep SentCase
-C-A    PgD  Lt   Dn   Rt   Del        ⇧    ⌘    ⌥    ⌃
-Win         Home Word End  Ent        Prev Vol- Mute Vol+ Next Play
-                                       0 on Bspc, 1 on Ent
+⌘Tab   PgU  Back Up   Fwd  Lock       Ldr  SelW Rep  ARep SentCase
+Del    PgD  Lt   Dn   Rt   ⌥⌫         ⇧    ⌘    ⌥    ⌃
+⌘`     ←w   Home Word End  w→         Prev Vol- Mute Vol+ Next Play
+              Esc  Tab  Spc^✦
 ```
 
-Keep a right-hand mod held while the left hand navigates: ⌥+arrows jumps by
-word, ⇧ selects, ⌘ goes to line ends.
+- ⌘Tab keeps Cmd held until you let go of NAV, so tapping it again cycles
+  through apps.
+- ←w and w→ send Ctrl+Opt+B/F (backward/forward word).
+- Hold Space for Hyper or Tab for Meh while on NAV to reach rift's
+  Hyper/Meh+arrow bindings.
+- Keep a right-hand mod held while the left hand navigates: ⌥+arrows jumps by
+  word, ⇧ selects.
 
-### MOUSE (hold Magic)
+### MOUSE (hold Num and Sym together)
 
 ```
 Lock   W↑   Btn  M↑   Dbl  Fast       RGB  F7   F8   F9   F10  Boot
        W↓   M←   M↓   M→   Slow       Mode F4   F5   F6   F11  →Graphite
        Rel  Hold Sel1 Sel2 Sel3       Lum  F1   F2   F3   F12  →Qwerty
-                 Mid Right Left       AutoCorrect Reboot
+              Right  .  Left          AutoCorrect . Reboot
 ```
 
-The left thumbs click while the right thumb holds the layer.
+Lock the layer (top-left) to free the thumbs for clicking.
 
 ## OLED
 
@@ -126,8 +134,12 @@ Each half draws its own hand of the current layer:
 
 - Meh and Hyper moved from G/H and B/N to Tab and Space, so G, H, B and N
   are plain letters.
-- Cmd moved off the Space thumb; it's on F/J (QWERTY) or S/H (Graphite) only.
+- Cmd moved off the Space thumb onto the right outer thumb (Magic hold),
+  plus F/J (QWERTY) or S/H (Graphite).
+- NAV moved to the right Bspc thumb. The arrows stay under the left hand.
 - While Hyper or Meh is held, the other home-row mods type their letter, so
   slow `✦+F`-style hotkeys never pick up an extra Cmd.
 - Leader, select word, Rep, Alt-Rep and the sentence-case toggle moved to the
   right hand of NAV. The number row moved to NUM, and F-keys to MOUSE.
+- Karabiner's Space/Tab rules only apply to the built-in keyboard, so they
+  don't act on the Corne's keys a second time.

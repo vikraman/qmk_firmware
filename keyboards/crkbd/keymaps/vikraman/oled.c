@@ -27,12 +27,12 @@ static const char layer_names[][11] PROGMEM = {
 
 // two hint lines per layer and half
 static const char hints[][2][2][11] PROGMEM = {
-    [QWERTY]   = {{"\x15=Meh \x14=Hyp", "\x12x2 = CAPS"}, {"\x84 = Magic", "hold:Mouse"}},
-    [GRAPHITE] = {{"\x15=Meh \x14=Hyp", "\x12x2 = CAPS"}, {"\x84 = Magic", "hold:Mouse"}},
-    [NUM]      = {{"\\ on Spc", "\x97 = pound"}, {"0 1 thumbs", ""}},
+    [QWERTY]   = {{"\x15=Meh \x14=Hyp", "\x12x2 = CAPS"}, {"\x84tap \x10hold", "Num+Sym=Ms"}},
+    [GRAPHITE] = {{"\x15=Meh \x14=Hyp", "\x12x2 = CAPS"}, {"\x84tap \x10hold", "Num+Sym=Ms"}},
+    [NUM]      = {{"\x97 = pound", ""}, {"0 on Bspc", "+Sym=Mouse"}},
     [SYM]      = {{"` outer", "/ \\ thumbs"}, {"", ""}},
-    [NAV]      = {{"\x91" "App w=Win", "<>Back \x93Wd"}, {"\x87Ldr \x93Sel", "\x85Rep \x86" "ARp"}},
-    [MOUSE]    = {{"\x88=btn sel", "thumbs=LRM"}, {"\x95" "AC \x96Rbt", "\x90 = boot"}},
+    [NAV]      = {{"\x91" "=Cmd-Tab", "w\x1b \x1aw word"}, {"\x87Ldr \x93Sel", "\x85Rep \x86" "ARp"}},
+    [MOUSE]    = {{"\x88=btn sel", "\x1f=lock"}, {"\x95" "AC \x96Rbt", "\x90 = boot"}},
 };
 
 // kc_enter..kc_slash
@@ -52,9 +52,10 @@ static const label_t labels[] PROGMEM = {
     {KC_MUTE, {G_MUT}}, {KC_VOLU, {G_VOU}}, {KC_VOLD, {G_VOD}},
     {KC_MPLY, {G_PLY}}, {KC_MNXT, {G_NXT}}, {KC_MPRV, {G_PRV}},
     {KC_LSFT, {G_SFT}}, {KC_LGUI, {G_CMD}}, {KC_LALT, {G_OPT}}, {KC_LCTL, {G_CTL}},
-    {G(KC_TAB), {G_WIN}}, {G(KC_LBRC), "<"}, {G(KC_RBRC), ">"}, {G(KC_GRV), "w"}, {C(KC_LALT), {G_CTL, G_OPT}},
+    {CMD_TAB, {G_WIN}}, {G(KC_LBRC), "<"}, {G(KC_RBRC), ">"}, {G(KC_GRV), "w"},
+    {WD_BACK, {'w', G_LT}}, {WD_FWD, {G_RT, 'w'}}, {WD_BSPC, {G_OPT, G_BSP}},
     {A(KC_3), {G_GBP}},
-    {MS_MAG, {G_MAG}}, {ST_MACRO_0, {G_SEL}}, {SELW, {G_SEL}}, {BSPC, {G_BSP}},
+    {CM_MAG, {G_MAG}}, {ST_MACRO_0, {G_SEL}}, {SELW, {G_SEL}},
     {QK_REP, {G_REP}}, {QK_AREP, {G_ARP}}, {QK_LLCK, {G_LCK}}, {LEADER, {G_LDR}},
     {SENTENCE_CASE_TOGGLE, {G_SNT}}, {AC_TOGG, {G_ACR}},
     {QK_BOOT, {G_BOT}}, {QK_RBT, {G_RBT}},
@@ -69,7 +70,7 @@ static const label_t labels[] PROGMEM = {
 
 // thumb words, under the glyph
 static const label_t words[] PROGMEM = {
-    {OM_BTN1, "L"}, {OM_BTN2, "R"}, {OM_BTN3, "M"},
+    {OM_BTN1, "L"}, {OM_BTN2, "R"},
 };
 // clang-format on
 
@@ -122,7 +123,7 @@ static void label_for(uint16_t kc, char out[2]) {
             label_for(QK_LAYER_TAP_GET_TAP_KEYCODE(kc), out);
             return;
         case QK_ONE_SHOT_MOD ... QK_ONE_SHOT_MOD_MAX:
-            out[0] = (QK_ONE_SHOT_MOD_GET_MODS(kc) & MOD_LCTL) ? G_CTL : G_SFT;
+            out[0] = (QK_ONE_SHOT_MOD_GET_MODS(kc) & MOD_LCTL) ? G_CTL : (QK_ONE_SHOT_MOD_GET_MODS(kc) & MOD_LGUI) ? G_CMD : G_SFT;
             return;
         case QK_TO ... QK_TO_MAX:
             out[0] = G_RT;
@@ -152,7 +153,7 @@ static void word_for(uint16_t kc, char out[3]) {
     }
     if (IS_QK_MOD_TAP(kc)) {
         uint8_t m = QK_MOD_TAP_GET_MODS(kc) & 0x0F;
-        memcpy_P(out, m == 0x0F ? PSTR("Hyp") : m == 0x07 ? PSTR("Meh") : PSTR("Mod"), 3);
+        memcpy_P(out, m == 0x0F ? PSTR("Hyp") : m == 0x07 ? PSTR("Meh") : (m & MOD_LGUI) ? PSTR("Cmd") : PSTR("Mod"), 3);
         return;
     }
     for (uint8_t i = 0; i < ARRAY_SIZE(words); i++) {

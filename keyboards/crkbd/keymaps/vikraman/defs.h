@@ -11,10 +11,10 @@ enum layers { QWERTY, GRAPHITE, NUM, SYM, NAV, MOUSE };
 enum custom_keycodes {
     MAGIC = SAFE_RANGE,
     ST_MACRO_0,
+    CMD_TAB,
 };
 
 enum tap_dance_codes {
-    TD_BSPC,
     TD_SELWORD,
 };
 
@@ -42,18 +42,22 @@ enum tap_dance_codes {
 #define ME_TAB MEH_T(KC_TAB)
 #define HY_SPC HYPR_T(KC_SPC)
 
-// thumbs
-#define NAV_ESC LT(NAV, KC_ESC)
+// thumbs; left outer is plain esc, never held
 #define NUM_TAB LT(NUM, KC_TAB)
+#define NAV_BSP LT(NAV, KC_BSPC)
 #define SYM_ENT LT(SYM, KC_ENT)
 // tap: magic
-#define MS_MAG LT(MOUSE, KC_F23)
-#define BSPC TD(TD_BSPC)
+#define CM_MAG RGUI_T(KC_F23)
 #define SELW TD(TD_SELWORD)
+
+// word motion, emacs/terminal
+#define WD_BACK C(A(KC_B))
+#define WD_FWD C(A(KC_F))
+#define WD_BSPC A(KC_BSPC)
 
 #define CS_LCTL OSM(MOD_LCTL)
 #define CS_LSFT OSM(MOD_LSFT)
-#define CS_RSFT OSM(MOD_RSFT)
+#define CS_RGUI OSM(MOD_RGUI)
 
 // master state for the other half
 typedef struct {

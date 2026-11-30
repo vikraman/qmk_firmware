@@ -53,7 +53,7 @@ static const label_t labels[] PROGMEM = {
     {KC_MPLY, {G_PLY}}, {KC_MNXT, {G_NXT}}, {KC_MPRV, {G_PRV}},
     {KC_LSFT, {G_SFT}}, {KC_LGUI, {G_CMD}}, {KC_LALT, {G_OPT}}, {KC_LCTL, {G_CTL}},
     {CMD_TAB, {G_WIN}}, {G(KC_LBRC), "<"}, {G(KC_RBRC), ">"}, {G(KC_GRV), "w"},
-    {WD_BACK, {'w', G_LT}}, {WD_FWD, {G_RT, 'w'}}, {WD_BSPC, {G_OPT, G_BSP}},
+    {WD_BACK, {'w', G_LT}}, {WD_FWD, {G_RT, 'w'}}, {WD_BSPC, {G_BSP, 'w'}},
     {A(KC_3), {G_GBP}},
     {CM_MAG, {G_MAG}}, {ST_MACRO_0, {G_SEL, 'w'}}, {SELW, {G_SEL, '+'}},
     {QK_REP, {G_REP}}, {QK_AREP, {G_ARP}}, {QK_LLCK, {G_LCK}}, {LEADER, {G_LDR}},
@@ -63,7 +63,7 @@ static const label_t labels[] PROGMEM = {
     {OM_U, {G_UP}}, {OM_D, {G_DN}}, {OM_L, {G_LT}}, {OM_R, {G_RT}},
     {OM_W_U, {G_PGU}}, {OM_W_D, {G_PGD}},
     {OM_BTNS, {G_CLK}}, {OM_BTN1, {G_CLK}}, {OM_BTN2, {G_CLK}},
-    {OM_DBLS, {G_CLK, G_CLK}}, {OM_HLDS, "h"}, {OM_RELS, "r"},
+    {OM_DBLS, {G_CLK, '2'}}, {OM_HLDS, "h"}, {OM_RELS, "r"},
     {OM_FAST, "+"}, {OM_SLOW, "-"},
     {OM_SEL1, {G_CLK, '1'}}, {OM_SEL2, {G_CLK, '2'}}, {OM_SEL3, {G_CLK, '3'}},
 };
@@ -76,9 +76,9 @@ static const label_t words[] PROGMEM = {
 
 static const char layer_short[][4] PROGMEM = {"Qwe", "Gra", "Num", "Sym", "Nav", "Mse"};
 
-// tap output, up to 2 glyphs
-static void label_for(uint16_t kc, char out[2]) {
-    out[0] = out[1] = ' ';
+// tap output, up to 3 glyphs
+static void label_for(uint16_t kc, char out[3]) {
+    out[0] = out[1] = out[2] = ' ';
 
     for (uint8_t i = 0; i < ARRAY_SIZE(labels); i++) {
         if (pgm_read_word(&labels[i].kc) == kc) {
@@ -101,8 +101,13 @@ static void label_for(uint16_t kc, char out[2]) {
             return;
         case KC_F1 ... KC_F12: {
             uint8_t n = kc - KC_F1 + 1;
-            out[0]    = n < 10 ? 'F' : '1';
-            out[1]    = '0' + (n < 10 ? n : n - 10);
+            out[0]    = 'F';
+            if (n < 10) {
+                out[1] = '0' + n;
+            } else {
+                out[1] = '1';
+                out[2] = '0' + n - 10;
+            }
             return;
         }
         case QK_MODS ... QK_MODS_MAX: {
@@ -200,7 +205,7 @@ static void glyph(uint8_t x, uint8_t y, char c, bool inv) {
 }
 
 // 1-2 glyphs centred in a w-wide cell
-static void cell(uint8_t x, uint8_t y, uint8_t w, const char s[2], bool inv) {
+static void wide_cell(uint8_t x, uint8_t y, uint8_t w, const char s[3], bool inv) {
     fill(x, y, w, 9, inv);
     if (s[1] == ' ') {
         glyph(x + (w - 5) / 2, y + 1, s[0], inv);
@@ -210,31 +215,85 @@ static void cell(uint8_t x, uint8_t y, uint8_t w, const char s[2], bool inv) {
     }
 }
 
+// 3x5, 1 is narrow
+static bool    is_tiny(char c) { return c >= 0x20 && c <= 0x7E; }
+static uint8_t tiny_w(char c) { return c == '1' ? 1 : 3; }
+
+static void tiny_glyph(uint8_t x, uint8_t y, char c, bool inv) {
+    const unsigned char *p = &tiny[(c - 0x20) * 3];
+    for (uint8_t i = 0; i < tiny_w(c); i++) {
+        uint8_t b = pgm_read_byte(p + i);
+        for (uint8_t j = 0; j < 5; j++) {
+            oled_write_pixel(x + i, y + j, ((b >> j) & 1) ^ inv);
+        }
+    }
+}
+
+static void minimod_glyph(uint8_t x, uint8_t y, char m, bool inv) {
+    const unsigned char *p = &minimod[(m - G_CMD) * 5];
+    for (uint8_t i = 0; i < 5; i++) {
+        uint8_t b = pgm_read_byte(p + i);
+        for (uint8_t j = 0; j < 5; j++) {
+            oled_write_pixel(x + i, y + j, ((b >> j) & 1) ^ inv);
+        }
+    }
+}
+
 #    define GRID_X 2
+#    define GRID_Y 18
 #    define CELL_W 10
-#    define ROW_Y(r) (20 + (r) * 14)
-#    define THUMB_Y 66
+#    define CELL_H 14
+#    define THUMB_Y 62
 #    define THUMB_W 21
 
+// grid key: 9px wide, top-aligned with a hold mark or centred
+static void key_cell(uint8_t x, uint8_t y, const char s[3], char hold, bool top, bool inv) {
+    fill(x, y, CELL_W - 1, CELL_H, inv);
+    uint8_t ty = top ? y + 1 : y + 3;
+    uint8_t n  = s[2] != ' ' ? 3 : s[1] != ' ' ? 2 : 1;
+    if (n == 1) {
+        glyph(x + 2, ty, s[0], inv);
+    } else {
+        // ascii goes tiny, glyphs stay full
+        uint8_t w = n - 1;
+        for (uint8_t k = 0; k < n; k++) w += is_tiny(s[k]) ? tiny_w(s[k]) : 5;
+        uint8_t cx = x + (CELL_W - w) / 2;
+        for (uint8_t k = 0; k < n; k++) {
+            if (is_tiny(s[k])) {
+                tiny_glyph(cx, ty + 2, s[k], inv);
+                cx += tiny_w(s[k]) + 1;
+            } else {
+                glyph(cx, ty, s[k], inv);
+                cx += 6;
+            }
+        }
+    }
+    if (hold) minimod_glyph(x + 2, y + 9, hold, inv);
+}
+
+// dotted column guides
+static void draw_guides(void) {
+    for (uint8_t i = 1; i < 6; i++) {
+        for (uint8_t y = GRID_Y; y < GRID_Y + 3 * CELL_H; y++) {
+            oled_write_pixel(GRID_X + i * CELL_W - 1, y, !(y & 1));
+        }
+    }
+}
+
 static void draw_grid(uint8_t layer, bool left) {
-    uint8_t base = left ? 0 : 4;
+    uint8_t base  = left ? 0 : 4;
     bool    alpha = layer <= GRAPHITE;
+    draw_guides();
     for (uint8_t r = 0; r < 3; r++) {
         for (uint8_t i = 0; i < 6; i++) {
             uint8_t  col = left ? i : 5 - i;
             uint8_t  row = base + r;
             uint16_t kc  = key_at(layer, row, col);
-            char     s[2];
+            char     s[3];
             label_for(kc <= KC_TRNS ? KC_NO : kc, s);
-            // base: dual keys show their hold, letters are known
+            // base: letter on top, hold mark under it
             char h = alpha ? hold_glyph(kc) : 0;
-            if (h) {
-                s[0] = h;
-                s[1] = ' ';
-            }
-            bool    held = matrix_is_on(row, col);
-            uint8_t x    = GRID_X + i * CELL_W;
-            cell(x, ROW_Y(r), CELL_W, s, held);
+            key_cell(GRID_X + i * CELL_W, GRID_Y + r * CELL_H, s, h, alpha, matrix_is_on(row, col));
         }
     }
 }
@@ -248,11 +307,11 @@ static void draw_thumbs(uint8_t layer, bool left) {
         // transparent: the base key holds this layer
         bool     trns = kc <= KC_TRNS;
         if (trns) kc = keymap_key_to_keycode(QWERTY, (keypos_t){.row = row, .col = col});
-        char s[2];
+        char s[3];
         label_for(trns ? KC_NO : kc, s);
         bool    held = matrix_is_on(row, col);
         uint8_t x    = 1 + i * THUMB_W;
-        cell(x, THUMB_Y, THUMB_W - 1, s, held);
+        wide_cell(x, THUMB_Y, THUMB_W - 1, s, held);
         char w[3];
         word_for(kc, w);
         if (trns && !held) w[0] = w[1] = w[2] = ' ';

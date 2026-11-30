@@ -59,7 +59,7 @@ static const label_t labels[] PROGMEM = {
     {QK_REP, {G_REP}}, {QK_AREP, {G_ARP}}, {QK_LLCK, {G_LCK}}, {LEADER, {G_LDR}},
     {SENTENCE_CASE_TOGGLE, {G_SNT}}, {AC_TOGG, {G_ACR}},
     {QK_BOOT, {G_BOT}}, {QK_RBT, {G_RBT}},
-    {RM_TOGG, {G_RGB}}, {RM_NEXT, {G_RGB, '>'}}, {LUMINO, {G_RGB, '*'}},
+    {RM_TOGG, {G_RGB}}, {RM_NEXT, {G_RGB, '>'}}, {RM_HUEU, {G_RGB, 'p'}},
     {OM_U, {G_UP}}, {OM_D, {G_DN}}, {OM_L, {G_LT}}, {OM_R, {G_RT}},
     {OM_W_U, {G_PGU}}, {OM_W_D, {G_PGD}},
     {OM_BTNS, {G_CLK}}, {OM_BTN1, {G_CLK}}, {OM_BTN2, {G_CLK}}, {OM_BTN3, {G_CLK}},

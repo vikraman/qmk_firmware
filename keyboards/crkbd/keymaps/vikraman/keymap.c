@@ -48,7 +48,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [MOUSE] = LAYOUT_split_3x6_3(
         QK_LLCK, OM_W_U,  OM_BTNS, OM_U,    OM_DBLS, OM_FAST,                      RM_TOGG, KC_F7,   KC_F8,   KC_F9,   KC_F10,  QK_BOOT,
         _______, OM_W_D,  OM_L,    OM_D,    OM_R,    OM_SLOW,                      RM_NEXT, KC_F4,   KC_F5,   KC_F6,   KC_F11,  TO(GRAPHITE),
-        _______, OM_RELS, OM_HLDS, OM_SEL1, OM_SEL2, OM_SEL3,                      LUMINO,  KC_F1,   KC_F2,   KC_F3,   KC_F12,  TO(QWERTY),
+        _______, OM_RELS, OM_HLDS, OM_SEL1, OM_SEL2, OM_SEL3,                      RM_HUEU, KC_F1,   KC_F2,   KC_F3,   KC_F12,  TO(QWERTY),
                                             OM_BTN2, _______, OM_BTN1,    AC_TOGG, _______, QK_RBT
     ),
 };
@@ -251,8 +251,8 @@ static void user_sync_slave(uint8_t in_len, const void *in, uint8_t out_len, voi
 
 void keyboard_post_init_user(void) {
     transaction_register_rpc(USER_SYNC, user_sync_slave);
-    rgb_matrix_enable_noeeprom();
-    rgb_matrix_mode_noeeprom(RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_REACTIVE);
+    // old eeprom effects fall back to solid; start on palettefx
+    if (rgb_matrix_get_mode() <= RGB_MATRIX_SOLID_COLOR) rgb_matrix_mode(RGB_MATRIX_DEFAULT_MODE);
 }
 
 void housekeeping_task_user(void) {

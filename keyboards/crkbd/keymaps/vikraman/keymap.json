@@ -4,7 +4,6 @@
         "getreuer/sentence_case",
         "getreuer/super_leader",
         "getreuer/orbital_mouse",
-        "getreuer/palettefx",
-        "getreuer/lumino"
+        "getreuer/palettefx"
     ]
 }

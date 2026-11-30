@@ -58,4 +58,6 @@
 
 #define CAPS_WORD_IDLE_TIMEOUT 5000
 #define LAYER_LOCK_IDLE_TIMEOUT 300000
+// time to read the leader hints
+#define SUPER_LEADER_TIMEOUT 2000
 #define NO_MUSIC_MODE

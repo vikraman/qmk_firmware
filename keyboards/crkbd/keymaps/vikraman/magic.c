@@ -111,10 +111,6 @@ void magic_update_buffer(uint16_t keycode, keyrecord_t *record) {
         return; // handled separately below; cycle state kept
     }
     cycle_active = false; // a cycle is broken by any other key
-    if (keycode == KC_BSPC) {
-        magic_buf_pop();
-        return;
-    }
 
     // mod-tap / layer-tap is unwrapped to the tapped key
     switch (keycode) {
@@ -132,6 +128,12 @@ void magic_update_buffer(uint16_t keycode, keyrecord_t *record) {
             }
             keycode = QK_LAYER_TAP_GET_TAP_KEYCODE(keycode);
             break;
+    }
+
+    // after unwrapping, bspc may be a layer-tap
+    if (keycode == KC_BSPC) {
+        magic_buf_pop();
+        return;
     }
 
     char c = keycode_to_char(keycode);
@@ -242,13 +244,22 @@ bool magic_has_match(void) {
     size_t buf_len = strlen(magic_buf);
     for (size_t i = 0; i < ARRAY_SIZE(magic_rules); i++) {
         size_t trig_len = strlen(magic_rules[i].trigger);
+        // bare space matches after every word, no signal
+        if (trig_len == 1 && magic_rules[i].trigger[0] == ' ') continue;
         if (trig_len <= buf_len && strcmp(magic_buf + buf_len - trig_len, magic_rules[i].trigger) == 0) return true;
     }
     return false;
 }
 
+// fallback repeat in flight, release it too
+static bool magic_repeating = false;
+
 void magic_expand(keyrecord_t *record) {
     if (!record->event.pressed) {
+        if (magic_repeating) {
+            repeat_key_invoke(&record->event);
+            magic_repeating = false;
+        }
         return;
     }
 
@@ -278,6 +289,8 @@ void magic_expand(keyrecord_t *record) {
             cycle_active = true;
         }
     } else {
-        tap_code16(get_last_keycode()); // repeat key is used as fallback
+        // real repeat: keeps mods, handles custom keycodes
+        repeat_key_invoke(&record->event);
+        magic_repeating = true;
     }
 }

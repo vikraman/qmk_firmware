@@ -5,8 +5,8 @@ controller (`CONVERT_TO = rp2040_ce`), 64x128 portrait OLEDs and per-key RGB.
 
 Design goals:
 
-- No thumb ever holds Cmd or Opt. They stay as home-row mods, to spare the left
-  thumb.
+- The left thumb never holds Cmd or Opt; they're home-row mods, plus Cmd on
+  the right outer thumb. This spares the injured left thumb.
 - Hyper and Meh sit where Karabiner puts them on the MacBook: hold Space for
   Hyper, hold Tab for Meh.
 - The outer left thumb key, which needs the thumb to curl inward, is a plain
@@ -26,7 +26,8 @@ on its own.
 Three ways to reach the bootloader:
 
 - Double-tap the reset button.
-- Hold the top outer key while plugging in.
+- Hold the top outer key while plugging in. This also wipes the saved settings
+  (EEPROM).
 - Press `QK_BOOT` on the mouse layer.
 
 The USB half is always the left one; there's no `EE_HANDS`.
@@ -75,7 +76,7 @@ OS⇧    Z    X    C    V^⇧  B          N    M^⇧  ,    .    /    OS⌘
        $    !    "    &    #          =    }    {    ^    ;
 `      |    <    -    >    =          <    )    (    ~    _
        ^    ;    .    ,    ~          >    ]    [    !    ?
-                  / on Tab, \ on Spc
+                       \ on Spc
 ```
 
 ### NAV (hold Bspc)
@@ -87,20 +88,23 @@ Del    PgD  Lt   Dn   Rt   ⌥⌫         ⇧    ⌘    ⌥    ⌃
               Esc  Tab  Spc^✦
 ```
 
-- ⌘Tab keeps Cmd held until you let go of NAV, so tapping it again cycles
-  through apps.
+- ⌘Tab keeps Cmd held, so tapping it again cycles through apps. Arrows and
+  ⇧ work while it's open. Cmd is released when you let go of the Bspc thumb
+  (even if NAV is locked) or press any other key.
 - ←w and w→ send Ctrl+Opt+B/F (backward/forward word).
-- Hold Space for Hyper or Tab for Meh while on NAV to reach rift's
-  Hyper/Meh+arrow bindings.
+- SelW selects the word under the cursor; press it again to extend by a word.
+  Word (bottom row) selects just the current word.
+- For rift's Hyper/Meh+arrow bindings, hold Space (Hyper) or Tab (Meh)
+  first, then hold Bspc for NAV.
 - Keep a right-hand mod held while the left hand navigates: ⌥+arrows jumps by
   word, ⇧ selects.
 
-### MOUSE (hold Num and Sym together)
+### MOUSE (hold Num and Sym, in either order)
 
 ```
 Lock   W↑   Btn  M↑   Dbl  Fast       RGB  F7   F8   F9   F10  Boot
-       W↓   M←   M↓   M→   Slow       Mode F4   F5   F6   F11  →Graphite
-       Rel  Hold Sel1 Sel2 Sel3       Lum  F1   F2   F3   F12  →Qwerty
+       W↓   M←   M↓   M→   Slow       Fx   F4   F5   F6   F11  →Graphite
+       Rel  Hold Sel1 Sel2 Sel3       Pal  F1   F2   F3   F12  →Qwerty
               Right  .  Left          AutoCorrect . Reboot
 ```
 
@@ -140,11 +144,12 @@ Each half draws its own hand of the current layer:
   just typed, and stays blue when it would only repeat.
 
 **Other layers:** only the keys bound on the layer light up, in its colour (NUM
-orange, SYM magenta, NAV cyan, MOUSE white). Boot and reboot keys are red, and
-the lock key is white while the layer is locked.
+orange, SYM magenta, NAV white, MOUSE cyan). Plain mods on NAV use their mod
+colours. Boot and reboot keys are red, and the lock key pulses white while the
+layer is locked.
 
 **Leader:** after Leader, only the keys that continue a valid sequence light up
-(white).
+(white). The sequence times out after 2 seconds.
 
 **Underglow**, in priority order:
 1. A break reminder. After 25 minutes of typing without a 2-minute pause, it
@@ -163,8 +168,8 @@ the lock key is white while the layer is locked.
 - Cmd moved off the Space thumb onto the right outer thumb (Magic hold),
   plus F/J (QWERTY) or S/H (Graphite).
 - NAV moved to the right Bspc thumb. The arrows stay under the left hand.
-- While Hyper or Meh is held, the other home-row mods type their letter, so
-  slow `✦+F`-style hotkeys never pick up an extra Cmd.
+- Once Hyper or Meh is active, a home-row key held long enough to become a mod
+  types its letter instead, so a slow `✦+F` never picks up an extra Cmd.
 - Leader, select word, Rep, Alt-Rep and the sentence-case toggle moved to the
   right hand of NAV. The number row moved to NUM, and F-keys to MOUSE.
 - Karabiner's Space/Tab rules only apply to the built-in keyboard, so they

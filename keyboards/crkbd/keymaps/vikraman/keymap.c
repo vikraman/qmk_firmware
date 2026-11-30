@@ -33,7 +33,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, KC_DLR,  KC_EXLM, KC_DQUO, KC_AMPR, KC_HASH,                      KC_EQL,  KC_RCBR, KC_LCBR, KC_CIRC, KC_SCLN, _______,
         KC_GRV,  KC_PIPE, KC_LABK, KC_MINS, KC_RABK, KC_EQL,                       KC_LABK, KC_RPRN, KC_LPRN, KC_TILD, KC_UNDS, _______,
         _______, KC_CIRC, KC_SCLN, KC_DOT,  KC_COMM, KC_TILD,                      KC_RABK, KC_RBRC, KC_LBRC, KC_EXLM, KC_QUES, _______,
-                                            _______, KC_SLSH, KC_BSLS,    _______, _______, _______
+                                            _______, _______, KC_BSLS,    _______, _______, _______
     ),
 
     // right thumb holds; left hand navigates, right home has plain mods
@@ -113,7 +113,7 @@ uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
     }
 }
 
-// thumb taps settle as taps mid-typing too
+// thumb taps settle as taps mid-typing too; not enter, a stray one sends
 bool is_flow_tap_key(uint16_t keycode) {
     if ((get_mods() & (MOD_MASK_CG | MOD_BIT_LALT)) != 0) return false;
     switch (get_tap_keycode(keycode)) {
@@ -123,7 +123,6 @@ bool is_flow_tap_key(uint16_t keycode) {
         case KC_COMM:
         case KC_SCLN:
         case KC_SLSH:
-        case KC_ENT:
         case KC_BSPC:
         case KC_F23:
             return true;
@@ -143,104 +142,56 @@ bool remember_last_key_user(uint16_t keycode, keyrecord_t *record, uint8_t *reme
     return keycode != MAGIC && keycode != CM_MAG;
 }
 
-// hyper/meh held: hrms type their letter, so slow hotkeys never pick up cmd
+// hyper/meh held: a settled hrm hold types its letter, so slow hotkeys never pick up cmd
 #define FORCED_TAPS_MAX 4
 static struct {
     keypos_t pos;
     uint16_t kc;
 } forced_taps[FORCED_TAPS_MAX];
 
-bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
-    if (!IS_QK_MOD_TAP(keycode)) return true;
+// runs after tap-hold settles, so layer-tap keys already carry their layer keycode
+static bool process_forced_taps(uint16_t keycode, keyrecord_t *record) {
     keypos_t pos = record->event.key;
-    if (record->event.pressed) {
-        uint8_t mods = get_mods() | get_oneshot_mods();
-        if (!(mods & MOD_MASK_CTRL) || !(mods & MOD_MASK_SHIFT) || !(mods & MOD_MASK_ALT)) return true;
+    if (!record->event.pressed) {
         for (uint8_t i = 0; i < FORCED_TAPS_MAX; i++) {
-            if (forced_taps[i].kc == KC_NO) {
-                forced_taps[i].pos = pos;
-                forced_taps[i].kc  = QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
-                register_code16(forced_taps[i].kc);
+            if (forced_taps[i].kc != KC_NO && forced_taps[i].pos.row == pos.row && forced_taps[i].pos.col == pos.col) {
+                unregister_code16(forced_taps[i].kc);
+                forced_taps[i].kc = KC_NO;
                 return false;
             }
         }
         return true;
     }
+    if (!IS_QK_MOD_TAP(keycode) || record->tap.count) return true;
+    uint16_t tap = QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
+    // letters only; space, tab and the magic thumb keep their holds
+    if (tap < KC_A || tap > KC_Z) return true;
+    uint8_t mods = get_mods() | get_oneshot_mods();
+    if (!(mods & MOD_MASK_CTRL) || !(mods & MOD_MASK_SHIFT) || !(mods & MOD_MASK_ALT)) return true;
     for (uint8_t i = 0; i < FORCED_TAPS_MAX; i++) {
-        if (forced_taps[i].kc != KC_NO && forced_taps[i].pos.row == pos.row && forced_taps[i].pos.col == pos.col) {
-            unregister_code16(forced_taps[i].kc);
-            forced_taps[i].kc = KC_NO;
+        if (forced_taps[i].kc == KC_NO) {
+            forced_taps[i].pos = pos;
+            forced_taps[i].kc  = tap;
+            register_code16(tap);
             return false;
         }
     }
     return true;
 }
 
-enum { SINGLE_TAP = 1, SINGLE_HOLD, DOUBLE_TAP, DOUBLE_HOLD, DOUBLE_SINGLE_TAP, MORE_TAPS };
-
-static uint8_t td_step(tap_dance_state_t *state) {
-    if (state->count == 1) {
-        if (state->interrupted || !state->pressed)
-            return SINGLE_TAP;
-        else
-            return SINGLE_HOLD;
-    } else if (state->count == 2) {
-        if (state->interrupted)
-            return DOUBLE_SINGLE_TAP;
-        else if (state->pressed)
-            return DOUBLE_HOLD;
-        else
-            return DOUBLE_TAP;
-    }
-    return MORE_TAPS;
-}
-
-// tap_code16 bypasses process_record, so module keycodes need this instead
-static void tap_module_keycode(uint16_t keycode) {
-    keyrecord_t record = {
-        .event =
-            {
-                .key     = {.row = 254, .col = 254},
-                .time    = (uint16_t)(timer_read() | 1),
-                .type    = KEY_EVENT,
-                .pressed = true,
-            },
-        .keycode = keycode,
-    };
-    process_record(&record);
-    record.event.pressed = false;
-    record.event.time    = (uint16_t)(timer_read() | 1);
-    process_record(&record);
-}
-
-static void td_selword_finished(tap_dance_state_t *state, void *user_data) {
-    switch (td_step(state)) {
-        case SINGLE_TAP:
-            tap_module_keycode(SELWORD);
-            break;
-        case SINGLE_HOLD:
-            tap_module_keycode(SELLUP);
-            break;
-        case DOUBLE_TAP:
-            tap_module_keycode(SELWBAK);
-            break;
-    }
-}
-
-tap_dance_action_t tap_dance_actions[] = {
-    [TD_SELWORD] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, td_selword_finished, NULL),
-};
-
-// cmd stays down until nav is released
+// cmd stays down until nav is released or another key is used
 static bool cmd_tab_active = false;
+
+static void cmd_tab_end(void) {
+    if (!cmd_tab_active) return;
+    unregister_mods(MOD_BIT(KC_LGUI));
+    cmd_tab_active = false;
+}
 
 layer_state_t layer_state_set_user(layer_state_t state) {
     // tri-layer would clear a locked mouse
     if (!is_layer_locked(MOUSE)) state = update_tri_layer_state(state, NUM, SYM, MOUSE);
-    if (cmd_tab_active && !layer_state_cmp(state, NAV)) {
-        unregister_mods(MOD_BIT(KC_LGUI));
-        cmd_tab_active = false;
-    }
+    if (!layer_state_cmp(state, NAV)) cmd_tab_end();
     return state;
 }
 
@@ -346,6 +297,27 @@ void sentence_case_primed(bool primed) {
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (record->event.pressed) track_typing();
 
+    // switcher ends on the physical nav release (lock too) or any other key
+    if (cmd_tab_active) {
+        if (keycode == NAV_BSP && !record->event.pressed) {
+            cmd_tab_end();
+        } else if (record->event.pressed) {
+            switch (keycode) {
+                case CMD_TAB:
+                case KC_LEFT:
+                case KC_RGHT:
+                case KC_UP:
+                case KC_DOWN:
+                case KC_LSFT:
+                    break;
+                default:
+                    cmd_tab_end();
+            }
+        }
+    }
+
+    if (!process_forced_taps(keycode, record)) return false;
+
     // magic keeps its cycle
     if (keycode == CM_MAG) {
         if (record->tap.count) magic_update_buffer(MAGIC, record);
@@ -365,12 +337,20 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             }
             break;
         case CS_LCTL: {
+            // caps word sees the first tap and turns off; remember its state from before
             static bool lctl_double_tapped = false;
+            static bool caps_was_on        = false;
             if (record->event.pressed) {
                 lctl_double_tapped = last_lctl_press && timer_elapsed(last_lctl_press) < 200;
-                last_lctl_press    = lctl_double_tapped ? 0 : (timer_read() | 1);
+                if (!lctl_double_tapped) caps_was_on = is_caps_word_on();
+                last_lctl_press = lctl_double_tapped ? 0 : (timer_read() | 1);
             } else if (lctl_double_tapped) {
-                caps_word_toggle();
+                if (caps_was_on) {
+                    caps_word_off();
+                    clear_oneshot_mods();
+                } else {
+                    caps_word_on();
+                }
                 lctl_double_tapped = false;
             }
             break;

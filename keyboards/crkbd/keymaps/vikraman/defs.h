@@ -14,10 +14,6 @@ enum custom_keycodes {
     CMD_TAB,
 };
 
-enum tap_dance_codes {
-    TD_SELWORD,
-};
-
 // qwerty
 #define LC_S LCTL_T(KC_S)
 #define LA_D LALT_T(KC_D)
@@ -48,7 +44,7 @@ enum tap_dance_codes {
 #define SYM_ENT LT(SYM, KC_ENT)
 // tap: magic
 #define CM_MAG RGUI_T(KC_F23)
-#define SELW TD(TD_SELWORD)
+#define SELW SELWORD
 
 // word motion, emacs/terminal
 #define WD_BACK C(A(KC_B))

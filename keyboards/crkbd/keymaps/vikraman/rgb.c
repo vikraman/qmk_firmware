@@ -14,15 +14,15 @@ typedef struct {
 } rgb8_t;
 
 // mods
-static const rgb8_t C_CTL = {0xFF, 0x10, 0x00};
-static const rgb8_t C_OPT = {0x00, 0xFF, 0x30};
-static const rgb8_t C_CMD = {0x00, 0x50, 0xFF};
-static const rgb8_t C_SFT = {0xFF, 0xB0, 0x00};
-static const rgb8_t C_HYP = {0xA0, 0x00, 0xFF};
+static const rgb8_t C_CTL = {0xFF, 0x00, 0x00};
+static const rgb8_t C_OPT = {0x00, 0xFF, 0x00};
+static const rgb8_t C_CMD = {0x00, 0x30, 0xFF};
+static const rgb8_t C_SFT = {0xFF, 0xD0, 0x00};
+static const rgb8_t C_HYP = {0x90, 0x00, 0xFF};
 
 // layers, apart from mod colours
 static const rgb8_t layer_rgb[] = {
-    [QWERTY] = {0x00, 0x00, 0x00}, [GRAPHITE] = {0x00, 0x00, 0x00}, [NUM] = {0xFF, 0x50, 0x00}, [SYM] = {0xFF, 0x00, 0x90}, [NAV] = {0x00, 0xD0, 0xFF}, [MOUSE] = {0xC0, 0xC0, 0xC0},
+    [QWERTY] = {0x00, 0x00, 0x00}, [GRAPHITE] = {0x00, 0x00, 0x00}, [NUM] = {0xFF, 0x60, 0x00}, [SYM] = {0xFF, 0x00, 0xA0}, [NAV] = {0xE0, 0xE0, 0xE0}, [MOUSE] = {0x00, 0xFF, 0xFF},
 };
 
 static const rgb8_t C_OFF  = {0x00, 0x00, 0x00};
@@ -39,7 +39,7 @@ static rgb8_t mod_rgb(uint8_t mods) {
     return C_SFT;
 }
 
-// left/right folded together
+// 8-bit mods, left/right folded together
 static uint8_t fold(uint8_t mods) {
     return (mods & 0x0F) | (mods >> 4);
 }
@@ -76,9 +76,10 @@ static bool paint_base(uint8_t led, uint16_t kc, bool held, uint8_t active, uint
     bool     sft = false;
     uint8_t  m   = 0;
     if (IS_QK_MOD_TAP(kc)) {
-        m = fold(QK_MOD_TAP_GET_MODS(kc));
+        // 5-bit mods: 0x10 is the right-hand flag, not a mod
+        m = QK_MOD_TAP_GET_MODS(kc) & 0x0F;
     } else if (IS_QK_ONE_SHOT_MOD(kc)) {
-        m = fold(QK_ONE_SHOT_MOD_GET_MODS(kc));
+        m = QK_ONE_SHOT_MOD_GET_MODS(kc) & 0x0F;
     } else if (IS_QK_LAYER_TAP(kc)) {
         set(led, layer_rgb[QK_LAYER_TAP_GET_LAYER(kc)], held ? 100 : 40);
         return true;
@@ -142,7 +143,13 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
             } else if (kc == QK_BOOT || kc == QK_RBT) {
                 set(led, C_RED, 100);
             } else if (kc == QK_LLCK) {
-                set(led, user_sync.layer_locked ? C_WHT : C_GREY, 100);
+                if (user_sync.layer_locked) {
+                    set(led, C_WHT, pulse());
+                } else {
+                    set(led, C_GREY, 100);
+                }
+            } else if (kc >= KC_LCTL && kc <= KC_RGUI) {
+                set(led, mod_rgb(MOD_BIT(kc) | (MOD_BIT(kc) >> 4)), 100);
             } else {
                 set(led, layer_rgb[layer], 100);
             }

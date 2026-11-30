@@ -112,13 +112,16 @@ Each half draws its own hand of the current layer:
 
 - Header: the layer name, then the mod line (⌃ ⌥ ⌘ ⇧, plus ✦ or ◇ for
   Hyper/Meh). Each mod lights while it's held or one-shot.
-- Grid: on QWERTY/Graphite, each key's hold action (mod glyph) appears under
-  its letter. Keys you're holding are inverted.
-- Thumb row: the tap glyph, with the hold layer or mod underneath.
+- Grid: on QWERTY/Graphite, keys with a hold action show the mod glyph in
+  place of their letter; other keys show the letter. Keys you're holding are
+  inverted.
+- Thumb row: the tap glyph, with the hold layer or mod underneath. Magic is
+  the wand.
 - Footer:
-  - Left half: Caps Word, layer lock, autocorrect and sentence case.
+  - Left half: Caps Word, layer lock, autocorrect and sentence case, shown
+    only while they're on.
   - Right half: WPM.
-  - Both halves: two hint lines for the current layer.
+  - Both halves: short hints for the current layer.
 
 ## RGB
 

@@ -27,8 +27,8 @@ static const char layer_names[][11] PROGMEM = {
 
 // two hint lines per layer and half
 static const char hints[][2][2][11] PROGMEM = {
-    [QWERTY]   = {{"\x15=Meh \x14=Hyp", "\x12x2 = CAPS"}, {"\x84tap \x10hold", "Num+Sym=Ms"}},
-    [GRAPHITE] = {{"\x15=Meh \x14=Hyp", "\x12x2 = CAPS"}, {"\x84tap \x10hold", "Num+Sym=Ms"}},
+    [QWERTY]   = {{"", "\x12\x12 = CAPS"}, {"", "Num+Sym=Ms"}},
+    [GRAPHITE] = {{"", "\x12\x12 = CAPS"}, {"", "Num+Sym=Ms"}},
     [NUM]      = {{"\x97 = pound", ""}, {"0 on Bspc", "+Sym=Mouse"}},
     [SYM]      = {{"` outer", "/ \\ thumbs"}, {"", ""}},
     [NAV]      = {{"\x91" "=Cmd-Tab", "w\x1b \x1aw word"}, {"\x87Ldr \x93Sel", "\x85Rep \x86" "ARp"}},
@@ -212,8 +212,8 @@ static void cell(uint8_t x, uint8_t y, uint8_t w, const char s[2], bool inv) {
 
 #    define GRID_X 2
 #    define CELL_W 10
-#    define ROW_Y(r) (18 + (r) * 18)
-#    define THUMB_Y 74
+#    define ROW_Y(r) (20 + (r) * 14)
+#    define THUMB_Y 66
 #    define THUMB_W 21
 
 static void draw_grid(uint8_t layer, bool left) {
@@ -226,13 +226,15 @@ static void draw_grid(uint8_t layer, bool left) {
             uint16_t kc  = key_at(layer, row, col);
             char     s[2];
             label_for(kc <= KC_TRNS ? KC_NO : kc, s);
+            // base: dual keys show their hold, letters are known
+            char h = alpha ? hold_glyph(kc) : 0;
+            if (h) {
+                s[0] = h;
+                s[1] = ' ';
+            }
             bool    held = matrix_is_on(row, col);
             uint8_t x    = GRID_X + i * CELL_W;
             cell(x, ROW_Y(r), CELL_W, s, held);
-            // hold glyph underneath
-            char h[2] = {alpha ? hold_glyph(kc) : 0, ' '};
-            if (!h[0]) h[0] = ' ';
-            cell(x, ROW_Y(r) + 9, CELL_W, h, false);
         }
     }
 }
@@ -277,27 +279,23 @@ static void draw_header(uint8_t layer) {
     oled_write_char(hyp ? ((mods & MOD_MASK_GUI) ? G_HYP : G_MEH) : ' ', hyp);
 }
 
+// flags only while on
 static void draw_status(uint8_t layer, bool left) {
-    oled_set_cursor(0, 12);
+    oled_set_cursor(0, 11);
     if (left) {
-        oled_write_P(PSTR("CAPS"), user_sync.caps_word);
-        oled_write_char(' ', false);
-        oled_write_char(G_LCK, false);
-        oled_write_P(is_layer_locked(layer) ? PSTR("LCK") : PSTR("   "), is_layer_locked(layer));
+        oled_write_P(user_sync.caps_word ? PSTR("CAPS") : PSTR("    "), user_sync.caps_word);
+        oled_write_P(PSTR("  "), false);
+        oled_write_P(is_layer_locked(layer) ? PSTR("\x1fLCK") : PSTR("    "), false);
     } else {
         char s[11];
-        uint8_t w = get_current_wpm();
-        snprintf(s, sizeof(s), "WPM %3u   ", w);
+        snprintf(s, sizeof(s), "WPM %3u   ", get_current_wpm());
         oled_write(s, false);
     }
-    oled_set_cursor(0, 13);
+    oled_set_cursor(0, 12);
     if (left) {
-        oled_write_char(G_ACR, false);
-        oled_write_P(PSTR("AC"), user_sync.autocorrect);
-        oled_write_char(' ', false);
-        oled_write_char(G_SNT, false);
-        oled_write_P(PSTR("Sc"), user_sync.sentence_case);
-        oled_write_P(user_sync.sentence_primed ? PSTR("^ ") : PSTR("  "), false);
+        oled_write_P(user_sync.autocorrect ? PSTR("\x95" "AC ") : PSTR("    "), false);
+        oled_write_P(user_sync.sentence_case ? PSTR("\x94Sc") : PSTR("   "), false);
+        oled_write_P(user_sync.sentence_primed ? PSTR("^  ") : PSTR("   "), false);
     } else {
         oled_write_P(PSTR("          "), false);
     }
@@ -321,6 +319,12 @@ void suspend_wakeup_init_user(void) {
 }
 
 bool oled_task_user(void) {
+    // wipe pixels the old firmware left at the edges
+    static bool cleared = false;
+    if (!cleared) {
+        oled_clear();
+        cleared = true;
+    }
     uint8_t layer = display_layer();
     bool    left  = is_keyboard_left();
     draw_header(layer);

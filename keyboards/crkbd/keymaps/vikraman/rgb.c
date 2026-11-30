@@ -5,6 +5,7 @@
 
 #include QMK_KEYBOARD_H
 #include "defs.h"
+#include "lib/lib8tion/lib8tion.h"
 
 #ifdef RGB_MATRIX_ENABLE
 
@@ -38,21 +39,18 @@ static rgb8_t mod_rgb(uint8_t mods) {
     return C_SFT;
 }
 
-// what a base key holds; mods 0 for none
-static bool base_role(uint16_t kc, rgb8_t *c, uint8_t *mods) {
-    *mods = 0;
-    if (IS_QK_MOD_TAP(kc)) {
-        *mods = QK_MOD_TAP_GET_MODS(kc);
-    } else if (IS_QK_ONE_SHOT_MOD(kc)) {
-        *mods = QK_ONE_SHOT_MOD_GET_MODS(kc);
-    } else if (IS_QK_LAYER_TAP(kc)) {
-        *c = layer_rgb[QK_LAYER_TAP_GET_LAYER(kc)];
-        return true;
-    } else {
-        return false;
-    }
-    *c = mod_rgb(*mods);
-    return true;
+// left/right folded together
+static uint8_t fold(uint8_t mods) {
+    return (mods & 0x0F) | (mods >> 4);
+}
+
+// fast pulse for armed state, slow breathe for locks
+static uint8_t pulse(void) {
+    return 25 + scale8(sin8(timer_read() >> 2), 75);
+}
+
+static uint8_t breathe(void) {
+    return 30 + scale8(sin8(timer_read() >> 4), 70);
 }
 
 static void set(uint8_t led, rgb8_t c, uint8_t pct) {
@@ -60,29 +58,81 @@ static void set(uint8_t led, rgb8_t c, uint8_t pct) {
     rgb_matrix_set_color(led, c.r * v / 255, c.g * v / 255, c.b * v / 255);
 }
 
+static uint16_t base_key(uint8_t layer, uint8_t row, uint8_t col) {
+    uint16_t kc = keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col});
+    // graphite falls through to qwerty
+    if (kc == KC_TRNS) kc = keymap_key_to_keycode(QWERTY, (keypos_t){.row = row, .col = col});
+    return kc;
+}
+
+// one base key; false leaves the effect showing
+static bool paint_base(uint8_t led, uint16_t kc, bool held, uint8_t active, uint8_t oneshot) {
+    // magic preview beats its cmd colour
+    if (kc == CM_MAG && user_sync.magic_match && !held) {
+        set(led, C_WHT, 100);
+        return true;
+    }
+    uint16_t tap = get_tap_keycode(kc);
+    bool     sft = false;
+    uint8_t  m   = 0;
+    if (IS_QK_MOD_TAP(kc)) {
+        m = fold(QK_MOD_TAP_GET_MODS(kc));
+    } else if (IS_QK_ONE_SHOT_MOD(kc)) {
+        m = fold(QK_ONE_SHOT_MOD_GET_MODS(kc));
+    } else if (IS_QK_LAYER_TAP(kc)) {
+        set(led, layer_rgb[QK_LAYER_TAP_GET_LAYER(kc)], held ? 100 : 40);
+        return true;
+    }
+    sft = m == MOD_LSFT;
+
+    if (m) {
+        rgb8_t c = mod_rgb(m);
+        // one-shot armed: pulse until used
+        if (IS_QK_ONE_SHOT_MOD(kc) && (oneshot & m) == m) {
+            set(led, c, pulse());
+            return true;
+        }
+        // sentence case about to capitalise
+        if (sft && user_sync.sentence_primed) {
+            set(led, c, pulse());
+            return true;
+        }
+        // held past the term: this key is the mod now
+        if ((active & m) == m) {
+            set(led, c, held ? 100 : 60);
+            return true;
+        }
+        set(led, c, 40);
+        return true;
+    }
+
+    // caps word: letters white
+    if (user_sync.caps_word && tap >= KC_A && tap <= KC_Z) {
+        set(led, C_WHT, 70);
+        return true;
+    }
+    return false;
+}
+
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
-    uint8_t layer  = get_highest_layer(layer_state | default_layer_state);
-    uint8_t active = (get_mods() | get_oneshot_mods() | get_weak_mods());
-    // left/right folded together
-    active = (active & 0x0F) | (active >> 4);
+    uint8_t layer   = get_highest_layer(layer_state | default_layer_state);
+    uint8_t active  = fold(get_mods() | get_weak_mods());
+    uint8_t oneshot = fold(get_oneshot_mods());
 
     for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
         for (uint8_t col = 0; col < MATRIX_COLS; col++) {
             uint8_t led = g_led_config.matrix_co[row][col];
             if (led == NO_LED || led < led_min || led >= led_max) continue;
+            bool held = matrix_is_on(row, col);
+
+            // leader: only the keys that continue a sequence
+            if (user_sync.leader_active) {
+                set(led, (user_sync.leader_next[row] >> col) & 1 ? C_WHT : C_OFF, 100);
+                continue;
+            }
 
             if (layer <= GRAPHITE) {
-                // graphite falls through to qwerty
-                uint16_t kc = keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col});
-                if (kc == KC_TRNS) kc = keymap_key_to_keycode(QWERTY, (keypos_t){.row = row, .col = col});
-                rgb8_t  c;
-                uint8_t m;
-                // plain keys show the effect
-                if (base_role(kc, &c, &m)) {
-                    // full while that mod is on
-                    bool on = m && ((m & 0x0F) & active) == (m & 0x0F);
-                    set(led, c, on ? 100 : 40);
-                }
+                paint_base(led, base_key(layer, row, col), held, active | oneshot, oneshot);
                 continue;
             }
 
@@ -92,18 +142,30 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
             } else if (kc == QK_BOOT || kc == QK_RBT) {
                 set(led, C_RED, 100);
             } else if (kc == QK_LLCK) {
-                set(led, is_layer_locked(layer) ? C_WHT : C_GREY, 100);
+                set(led, user_sync.layer_locked ? C_WHT : C_GREY, 100);
             } else {
                 set(led, layer_rgb[layer], 100);
             }
         }
     }
 
-    // underglow: caps word, else layer, effect on base
-    if (!user_sync.caps_word && layer <= GRAPHITE) return false;
-    rgb8_t ug = user_sync.caps_word ? C_WHT : layer_rgb[layer];
+    // underglow: break due, caps word, layer (breathing when locked), effect on base
+    rgb8_t  ug;
+    uint8_t pct = 100;
+    if (user_sync.break_due) {
+        // amber to red as the break gets overdue
+        ug  = (rgb8_t){0xFF, 0x90 - scale8(0x90, user_sync.break_due), 0x00};
+        pct = breathe();
+    } else if (user_sync.caps_word) {
+        ug = C_WHT;
+    } else if (layer > GRAPHITE) {
+        ug = layer_rgb[layer];
+        if (user_sync.layer_locked) pct = breathe();
+    } else {
+        return false;
+    }
     for (uint8_t i = led_min; i < led_max; i++) {
-        if (HAS_FLAGS(g_led_config.flags[i], LED_FLAG_UNDERGLOW)) set(i, ug, 100);
+        if (HAS_FLAGS(g_led_config.flags[i], LED_FLAG_UNDERGLOW)) set(i, ug, pct);
     }
     return false;
 }

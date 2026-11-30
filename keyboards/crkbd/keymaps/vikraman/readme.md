@@ -125,13 +125,36 @@ Each half draws its own hand of the current layer:
 
 ## RGB
 
-- QWERTY/Graphite: PaletteFx reactive.
-- Other layers: only the keys bound on that layer light up, coloured by kind:
-  digits green, arrows blue, brackets yellow, media green, boot red, and so on.
-- Underglow:
-  - The layer colour.
-  - Mod colours while a mod is held: Hyper white, Meh gold.
-  - White while Caps Word is on.
+**Base layer:** the PaletteFx Reactive animation runs under a fixed mod map.
+- **Keys with a hold** show their mod colour: Ctrl red, Opt green, Cmd blue,
+  Shift yellow, Hyper/Meh purple.
+  - 40% normally.
+  - Full brightness on the key you're holding once it has turned into the mod;
+    a key pressed only briefly stays dim.
+  - 60% on the other keys bound to an active mod.
+- **Num, Sym and Nav thumbs** show their layer's colour.
+- **One-shot mods** (pinky Ctrl/Shift, the corner Cmd key) pulse while armed.
+- **Shift keys** pulse when sentence case is about to capitalise.
+- **Caps Word** lights the letters white.
+- **The Magic thumb** turns white when Magic has a completion for what you
+  just typed, and stays blue when it would only repeat.
+
+**Other layers:** only the keys bound on the layer light up, in its colour (NUM
+orange, SYM magenta, NAV cyan, MOUSE white). Boot and reboot keys are red, and
+the lock key is white while the layer is locked.
+
+**Leader:** after Leader, only the keys that continue a valid sequence light up
+(white).
+
+**Underglow**, in priority order:
+1. A break reminder. After 25 minutes of typing without a 2-minute pause, it
+   breathes amber and turns red over the next 10 minutes. The right OLED shows
+   `TAKE BREAK`.
+2. White while Caps Word is on.
+3. The layer colour, breathing while the layer is locked.
+4. On the base layer, the animation.
+
+**Controls on MOUSE:** RGB on/off, next PaletteFx effect, next palette.
 
 ## Changes from the moonlander
 

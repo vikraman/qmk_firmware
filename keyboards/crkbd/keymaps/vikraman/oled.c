@@ -297,7 +297,7 @@ static void draw_status(uint8_t layer, bool left) {
         oled_write_P(user_sync.sentence_case ? PSTR("\x94Sc") : PSTR("   "), false);
         oled_write_P(user_sync.sentence_primed ? PSTR("^  ") : PSTR("   "), false);
     } else {
-        oled_write_P(PSTR("          "), false);
+        oled_write_P(user_sync.break_due ? PSTR("TAKE BREAK") : PSTR("          "), user_sync.break_due);
     }
     for (uint8_t i = 0; i < 2; i++) {
         oled_set_cursor(0, 14 + i);

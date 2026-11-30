@@ -255,11 +255,79 @@ void keyboard_post_init_user(void) {
     if (rgb_matrix_get_mode() <= RGB_MATRIX_SOLID_COLOR) rgb_matrix_mode(RGB_MATRIX_DEFAULT_MODE);
 }
 
+// leader hints: next keys of every sequence that still matches
+uint16_t                 super_leader_sequence_count(void);
+super_leader_sequence_t *super_leader_sequence_get(uint16_t index);
+
+static void leader_hints(const uint16_t *seq, uint8_t len) {
+    memset(user_sync.leader_next, 0, sizeof(user_sync.leader_next));
+    uint8_t alpha = layer_state_cmp(layer_state, GRAPHITE) ? GRAPHITE : QWERTY;
+    for (uint16_t i = 0; i < super_leader_sequence_count(); i++) {
+        const uint16_t *keys = super_leader_sequence_get(i)->keys;
+        uint8_t         n    = 0;
+        while (n < len && pgm_read_word(&keys[n]) == seq[n]) n++;
+        if (n < len) continue;
+        uint16_t next = pgm_read_word(&keys[len]);
+        if (!next) continue;
+        for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
+            for (uint8_t col = 0; col < MATRIX_COLS; col++) {
+                uint16_t kc = keymap_key_to_keycode(alpha, (keypos_t){.row = row, .col = col});
+                if (kc == KC_TRNS) kc = keymap_key_to_keycode(QWERTY, (keypos_t){.row = row, .col = col});
+                if (get_tap_keycode(kc) == next) user_sync.leader_next[row] |= 1 << col;
+            }
+        }
+    }
+}
+
+void super_leader_start_user(void) {
+    user_sync.leader_active = true;
+    leader_hints(NULL, 0);
+}
+
+void super_leader_add_user(const uint16_t *seq, uint8_t num_seq, bool *partial) {
+    leader_hints(seq, num_seq);
+}
+
+void super_leader_end_user(bool successful_match) {
+    user_sync.leader_active = false;
+    memset(user_sync.leader_next, 0, sizeof(user_sync.leader_next));
+}
+
+// break reminder: continuous typing, reset by an idle gap
+#define BREAK_AFTER (25 * 60000UL)
+#define BREAK_RAMP (10 * 60000UL)
+#define BREAK_IDLE (2 * 60000UL)
+static uint32_t typing_since = 0;
+static uint32_t last_press   = 0;
+
+static void track_typing(void) {
+    uint32_t now = timer_read32();
+    if (!last_press || TIMER_DIFF_32(now, last_press) > BREAK_IDLE) typing_since = now;
+    last_press = now;
+}
+
+static uint8_t break_level(void) {
+    if (!last_press || timer_elapsed32(last_press) > BREAK_IDLE) return 0;
+    uint32_t t = TIMER_DIFF_32(last_press, typing_since);
+    if (t < BREAK_AFTER) return 0;
+    t -= BREAK_AFTER;
+    return t >= BREAK_RAMP ? 255 : 1 + t * 254 / BREAK_RAMP;
+}
+
 void housekeeping_task_user(void) {
     if (!is_keyboard_master()) return;
     user_sync.caps_word     = is_caps_word_on();
     user_sync.autocorrect   = autocorrect_is_enabled();
     user_sync.sentence_case = is_sentence_case_on();
+    user_sync.layer_locked  = is_layer_locked(get_highest_layer(layer_state));
+    user_sync.break_due     = break_level();
+
+    // rules scan, throttled
+    static uint16_t last_magic = 0;
+    if (timer_elapsed(last_magic) > 50) {
+        user_sync.magic_match = magic_has_match();
+        last_magic            = timer_read();
+    }
 
     static user_sync_t last;
     static uint32_t    last_sync = 0;
@@ -276,6 +344,8 @@ void sentence_case_primed(bool primed) {
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (record->event.pressed) track_typing();
+
     // magic keeps its cycle
     if (keycode == CM_MAG) {
         if (record->tap.count) magic_update_buffer(MAGIC, record);

@@ -65,6 +65,13 @@ typedef struct {
     bool sentence_primed;
     bool autocorrect;
     bool sentence_case;
+    bool layer_locked;
+    bool magic_match;
+    bool leader_active;
+    // fatigue ramp, 0 until a break is due
+    uint8_t break_due;
+    // keys that continue the leader sequence, bit per column
+    uint8_t leader_next[MATRIX_ROWS];
 } user_sync_t;
 
 extern user_sync_t user_sync;

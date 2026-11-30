@@ -237,6 +237,16 @@ static void type_and_track(const char *text) {
     last_out_len = strlen(text);
 }
 
+bool magic_has_match(void) {
+    if (cycle_active) return true;
+    size_t buf_len = strlen(magic_buf);
+    for (size_t i = 0; i < ARRAY_SIZE(magic_rules); i++) {
+        size_t trig_len = strlen(magic_rules[i].trigger);
+        if (trig_len <= buf_len && strcmp(magic_buf + buf_len - trig_len, magic_rules[i].trigger) == 0) return true;
+    }
+    return false;
+}
+
 void magic_expand(keyrecord_t *record) {
     if (!record->event.pressed) {
         return;

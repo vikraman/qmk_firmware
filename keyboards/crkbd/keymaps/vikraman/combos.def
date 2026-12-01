@@ -1,0 +1,3 @@
+//   name       result      chord keys
+COMB(MATH_HOLD,  MO(MATH),   NUM_TAB, HY_SPC)
+COMB(GREEK_HOLD, MO(GREEK),  NAV_BSP, SYM_ENT)

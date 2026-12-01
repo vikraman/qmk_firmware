@@ -5,6 +5,38 @@
 #include "defs.h"
 #include "magic.h"
 #include "transactions.h"
+#include "g/keymap_combo.h"
+
+// clang-format off
+const uint32_t PROGMEM unicode_map[] = {
+    [U_SUB0] = 0x2080, [U_SUB1] = 0x2081, [U_SUB2] = 0x2082, [U_SUB3] = 0x2083, [U_SUB4] = 0x2084,
+    [U_SUB5] = 0x2085, [U_SUB6] = 0x2086, [U_SUB7] = 0x2087, [U_SUB8] = 0x2088, [U_SUB9] = 0x2089,
+    [U_SUBMIN] = 0x208B, [U_SUBEQ] = 0x208C,
+    [U_SUP0] = 0x2070, [U_SUP1] = 0x00B9, [U_SUP2] = 0x00B2, [U_SUP3] = 0x00B3, [U_SUP4] = 0x2074,
+    [U_SUP5] = 0x2075, [U_SUP6] = 0x2076, [U_SUP7] = 0x2077, [U_SUP8] = 0x2078, [U_SUP9] = 0x2079,
+    [U_FORALL] = 0x2200, [U_EXISTS] = 0x2203, [U_BULLET] = 0x2219, [U_CDOT] = 0x00B7,
+    [U_EQUIV] = 0x2261, [U_NEQUIV] = 0x2262, [U_TO] = 0x2192, [U_IMPL] = 0x21D2,
+    [U_VDASH] = 0x22A2, [U_MODELS] = 0x22A8, [U_SIMEQ] = 0x2243, [U_CONG] = 0x2245,
+    [U_APPROX] = 0x2248, [U_SIM] = 0x223C, [U_LANGLE] = 0x27E8, [U_LBRACK2] = 0x27E6,
+    [U_RANGLE] = 0x27E9, [U_RBRACK2] = 0x27E7, [U_MAPSTO] = 0x21A6, [U_LEADSTO] = 0x21DD,
+    [U_OTIMES] = 0x2297, [U_OPLUS] = 0x2295, [U_TIMES] = 0x00D7, [U_UPLUS] = 0x228E,
+    [U_MID] = 0x2223, [U_PARALL] = 0x2225, [U_CONS] = 0x2237, [U_RATIO] = 0x2236,
+    [U_NEG] = 0x00AC, [U_BOT] = 0x22A5, [U_SUBSETEQ] = 0x2286, [U_SUPSETEQ] = 0x2287,
+    [U_IN] = 0x2208, [U_NI] = 0x220B, [U_COMPOSE] = 0x2218, [U_DIAMOND] = 0x22C4,
+    [U_ELL] = 0x2113, [U_SHARP] = 0x266F, [U_FSEMI] = 0xFF1B, [U_TOP] = 0x22A4,
+    [U_HEX] = 0x2B21, [U_PENT] = 0x2B20, [U_TRIU] = 0x25B3, [U_TRID] = 0x25BD,
+    [U_SQUARE] = 0x25A1, [U_DASHBAR] = 0x254E, [U_TRIL] = 0x25C5, [U_TRIR] = 0x25B9,
+    [U_BTRIR] = 0x25B8, [U_WTRIR] = 0x22B3,
+    [U_ALPHA] = 0x03B1, [U_BETA] = 0x03B2, [U_CHI] = 0x03C7, [U_DELTA] = 0x03B4, [U_DELTA_C] = 0x0394,
+    [U_EPS] = 0x03B5, [U_PHI] = 0x03C6, [U_PHI_C] = 0x03A6, [U_GAMMA] = 0x03B3, [U_GAMMA_C] = 0x0393,
+    [U_ETA] = 0x03B7, [U_IOTA] = 0x03B9, [U_THETA] = 0x03B8, [U_THETA_C] = 0x0398, [U_KAPPA] = 0x03BA,
+    [U_LAMBDA] = 0x03BB, [U_LAMBDA_C] = 0x039B, [U_MU] = 0x03BC, [U_NU] = 0x03BD, [U_OMEGA] = 0x03C9,
+    [U_OMEGA_C] = 0x03A9, [U_PI] = 0x03C0, [U_PI_C] = 0x03A0, [U_RHO] = 0x03C1, [U_SIGMA] = 0x03C3,
+    [U_SIGMA_C] = 0x03A3, [U_TAU] = 0x03C4, [U_UPS] = 0x03C5, [U_VARPI] = 0x03D6, [U_XI] = 0x03BE,
+    [U_XI_C] = 0x039E, [U_PSI] = 0x03C8, [U_PSI_C] = 0x03A8, [U_ZETA] = 0x03B6,
+    [U_POUND] = 0x00A3,
+};
+// clang-format on
 
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -24,7 +56,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [NUM] = LAYOUT_split_3x6_3(
         _______, KC_PERC, KC_MINS, KC_PLUS, KC_DLR,  KC_AMPR,                      KC_EQL,  KC_7,    KC_8,    KC_9,    KC_CIRC, _______,
-        _______, KC_EXLM, KC_COLN, KC_DOT,  KC_COMM, KC_PIPE,                      A(KC_3), KC_1,    KC_2,    KC_3,    KC_UNDS, _______,
+        _______, KC_EXLM, KC_COLN, KC_DOT,  KC_COMM, KC_PIPE,                      UM(U_POUND), KC_1,    KC_2,    KC_3,    KC_UNDS, _______,
         _______, KC_CIRC, KC_SLSH, KC_ASTR, KC_HASH, KC_TILD,                      KC_AT,   KC_4,    KC_5,    KC_6,    KC_QUES, _______,
                                             _______, _______, _______,    KC_0,    _______, _______
     ),
@@ -50,6 +82,25 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, OM_W_D,  OM_L,    OM_D,    OM_R,    OM_SLOW,                      RM_NEXT, KC_F4,   KC_F5,   KC_F6,   KC_F11,  TO(GRAPHITE),
         _______, OM_RELS, OM_HLDS, OM_SEL1, OM_SEL2, OM_SEL3,                      RM_HUEU, KC_F1,   KC_F2,   KC_F3,   KC_F12,  TO(QWERTY),
                                             OM_BTN2, _______, OM_BTN1,    AC_TOGG, _______, QK_RBT
+    ),
+
+    // tab+spc held; subscripts where num has digits, shift for superscripts
+    [MATH] = LAYOUT_split_3x6_3(
+        UP(U_SUBSETEQ, U_SUPSETEQ), UP(U_FORALL, U_EXISTS), UP(U_BULLET, U_CDOT), UP(U_EQUIV, U_NEQUIV), UP(U_TO, U_IMPL), UP(U_VDASH, U_MODELS),
+                                    UP(U_HEX, U_PENT), UP(U_SUB7, U_SUP7), UP(U_SUB8, U_SUP8), UP(U_SUB9, U_SUP9), UP(U_TRIL, U_TRIR), UP(U_ELL, U_SHARP),
+        UP(U_IN, U_NI), UP(U_SIMEQ, U_CONG), UP(U_APPROX, U_SIM), UP(U_LBRACK2, U_LANGLE), UP(U_RBRACK2, U_RANGLE), UP(U_MAPSTO, U_LEADSTO),
+                                    UP(U_TRIU, U_TRID), UP(U_SUB1, U_SUP1), UP(U_SUB2, U_SUP2), UP(U_SUB3, U_SUP3), UP(U_BTRIR, U_WTRIR), UP(U_FSEMI, U_TOP),
+        _______, UP(U_OTIMES, U_OPLUS), UP(U_TIMES, U_UPLUS), UP(U_MID, U_PARALL), UP(U_CONS, U_RATIO), UP(U_NEG, U_BOT),
+                                    UP(U_SQUARE, U_DASHBAR), UP(U_SUB4, U_SUP4), UP(U_SUB5, U_SUP5), UP(U_SUB6, U_SUP6), UP(U_SUBMIN, U_SUBEQ), _______,
+                                            _______, _______, _______,    UP(U_SUB0, U_SUP0), UP(U_COMPOSE, U_DIAMOND), _______
+    ),
+
+    // bspc+ent held; quail \G letters, shift for capitals
+    [GREEK] = LAYOUT_split_3x6_3(
+        _______, _______,    UM(U_VARPI),              UM(U_EPS),                UM(U_RHO),            UM(U_TAU),                  UP(U_PSI, U_PSI_C), UM(U_UPS),          UM(U_IOTA),  UP(U_OMEGA, U_OMEGA_C),   UP(U_PI, U_PI_C), _______,
+        _______, UM(U_ALPHA), UP(U_SIGMA, U_SIGMA_C),  UP(U_DELTA, U_DELTA_C),   UP(U_PHI, U_PHI_C),   UP(U_GAMMA, U_GAMMA_C),     UM(U_ETA),          UP(U_THETA, U_THETA_C), UM(U_KAPPA), UP(U_LAMBDA, U_LAMBDA_C), _______,          _______,
+        _______, UM(U_ZETA), UP(U_XI, U_XI_C),         UM(U_CHI),                _______,              UM(U_BETA),                 UM(U_NU),           UM(U_MU),           _______,     _______,                  _______,          _______,
+                                            _______, _______, _______,    _______, _______, _______
     ),
 };
 
@@ -296,6 +347,16 @@ void sentence_case_primed(bool primed) {
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (record->event.pressed) track_typing();
+
+    // one-shot shift picks the pair, then must not leak into the hex digits
+    if (keycode >= QK_UNICODEMAP) {
+        if (record->event.pressed) {
+            uint8_t index = unicodemap_index(keycode);
+            clear_oneshot_mods();
+            register_unicodemap(index);
+        }
+        return false;
+    }
 
     // switcher ends on the physical nav release (lock too) or any other key
     if (cmd_tab_active) {

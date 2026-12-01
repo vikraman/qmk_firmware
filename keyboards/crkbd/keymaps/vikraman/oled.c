@@ -23,6 +23,7 @@ enum {
 // fixed width
 static const char layer_names[][11] PROGMEM = {
     [QWERTY] = "  QWERTY  ", [GRAPHITE] = " GRAPHITE ", [NUM] = "   NUM    ", [SYM] = "   SYM    ", [NAV] = "   NAV    ", [MOUSE] = "  MOUSE   ",
+    [MATH] = "   MATH   ", [GREEK] = "  GREEK   ",
 };
 
 // two hint lines per layer and half
@@ -33,6 +34,8 @@ static const char hints[][2][2][11] PROGMEM = {
     [SYM]      = {{"` outer", "\\ on Spc"}, {"", ""}},
     [NAV]      = {{"\x91" "=Cmd-Tab", "w\x1b \x1aw word"}, {"\x87Ldr \x93Sel", "\x85Rep \x86" "ARp"}},
     [MOUSE]    = {{"\x88=btn sel", "\x1f=lock"}, {"\x95" "AC \x96Rbt", "\x90 = boot"}},
+    [MATH]     = {{"Tab+Spc", "\x13 = alt"}, {"_n subscr", "\x13 = super"}},
+    [GREEK]    = {{"\x13 = caps", ""}, {"Bspc+Ent", "\x13 = caps"}},
 };
 
 // kc_enter..kc_slash
@@ -54,7 +57,7 @@ static const label_t labels[] PROGMEM = {
     {KC_LSFT, {G_SFT}}, {KC_LGUI, {G_CMD}}, {KC_LALT, {G_OPT}}, {KC_LCTL, {G_CTL}},
     {CMD_TAB, {G_WIN}}, {G(KC_LBRC), "<"}, {G(KC_RBRC), ">"}, {G(KC_GRV), "w"},
     {WD_BACK, {'w', G_LT}}, {WD_FWD, {G_RT, 'w'}}, {WD_BSPC, {G_BSP, 'w'}},
-    {A(KC_3), {G_GBP}},
+    {UM(U_POUND), {G_GBP}},
     {CM_MAG, {G_MAG}}, {ST_MACRO_0, {G_SEL, 'w'}}, {SELW, {G_SEL, '+'}},
     {QK_REP, {G_REP}}, {QK_AREP, {G_ARP}}, {QK_LLCK, {G_LCK}}, {LEADER, {G_LDR}},
     {SENTENCE_CASE_TOGGLE, {G_SNT}}, {AC_TOGG, {G_ACR}},
@@ -68,13 +71,30 @@ static const label_t labels[] PROGMEM = {
     {OM_SEL1, {G_CLK, '1'}}, {OM_SEL2, {G_CLK, '2'}}, {OM_SEL3, {G_CLK, '3'}},
 };
 
+// unicode keys, unshifted symbol as ascii
+static const char uni_labels[][2] PROGMEM = {
+    [U_SUB0] = "_0", [U_SUB1] = "_1", [U_SUB2] = "_2", [U_SUB3] = "_3", [U_SUB4] = "_4",
+    [U_SUB5] = "_5", [U_SUB6] = "_6", [U_SUB7] = "_7", [U_SUB8] = "_8", [U_SUB9] = "_9",
+    [U_SUBMIN] = "_-", [U_FORALL] = "A!", [U_BULLET] = ".", [U_EQUIV] = "==", [U_TO] = "->",
+    [U_VDASH] = "|-", [U_SIMEQ] = "~-", [U_APPROX] = "~~", [U_LBRACK2] = "[[", [U_RBRACK2] = "]]",
+    [U_MAPSTO] = "|>", [U_OTIMES] = "ox", [U_TIMES] = "x", [U_MID] = "|", [U_CONS] = "::",
+    [U_NEG] = "!", [U_SUBSETEQ] = "(=", [U_IN] = "e", [U_COMPOSE] = "o", [U_ELL] = "l",
+    [U_FSEMI] = ";", [U_HEX] = "hx", [U_TRIU] = "tu", [U_SQUARE] = "[]", [U_TRIL] = "<|",
+    [U_BTRIR] = "b>",
+    [U_ALPHA] = "a", [U_BETA] = "b", [U_CHI] = "c", [U_DELTA] = "d", [U_EPS] = "e",
+    [U_PHI] = "f", [U_GAMMA] = "g", [U_ETA] = "h", [U_IOTA] = "i", [U_THETA] = "th",
+    [U_KAPPA] = "k", [U_LAMBDA] = "l", [U_MU] = "m", [U_NU] = "n", [U_OMEGA] = "o",
+    [U_PI] = "p", [U_RHO] = "r", [U_SIGMA] = "s", [U_TAU] = "t", [U_UPS] = "u",
+    [U_VARPI] = "vp", [U_XI] = "x", [U_PSI] = "y", [U_ZETA] = "z",
+};
+
 // thumb words, under the glyph
 static const label_t words[] PROGMEM = {
     {OM_BTN1, "L"}, {OM_BTN2, "R"},
 };
 // clang-format on
 
-static const char layer_short[][4] PROGMEM = {"Qwe", "Gra", "Num", "Sym", "Nav", "Mse"};
+static const char layer_short[][4] PROGMEM = {"Qwe", "Gra", "Num", "Sym", "Nav", "Mse", "Mth", "Grk"};
 
 // tap output, up to 3 glyphs
 static void label_for(uint16_t kc, char out[3]) {
@@ -130,6 +150,14 @@ static void label_for(uint16_t kc, char out[3]) {
         case QK_ONE_SHOT_MOD ... QK_ONE_SHOT_MOD_MAX:
             out[0] = (QK_ONE_SHOT_MOD_GET_MODS(kc) & MOD_LCTL) ? G_CTL : (QK_ONE_SHOT_MOD_GET_MODS(kc) & MOD_LGUI) ? G_CMD : G_SFT;
             return;
+        case QK_UNICODEMAP ... QK_UNICODEMAP_PAIR_MAX: {
+            uint8_t i = kc >= QK_UNICODEMAP_PAIR ? QK_UNICODEMAP_PAIR_GET_UNSHIFTED_INDEX(kc) : QK_UNICODEMAP_GET_INDEX(kc);
+            if (i >= ARRAY_SIZE(uni_labels)) return;
+            char a = pgm_read_byte(&uni_labels[i][0]), b = pgm_read_byte(&uni_labels[i][1]);
+            if (a) out[0] = a;
+            if (b) out[1] = b;
+            return;
+        }
         case QK_TO ... QK_TO_MAX:
             out[0] = G_RT;
             out[1] = pgm_read_byte(&layer_short[QK_TO_GET_LAYER(kc)][0]);
@@ -171,7 +199,7 @@ static void word_for(uint16_t kc, char out[3]) {
 
 static uint8_t display_layer(void) {
     uint8_t layer = get_highest_layer(layer_state | default_layer_state);
-    return layer > MOUSE ? MOUSE : layer;
+    return layer > GREEK ? GREEK : layer;
 }
 
 // graphite falls through to qwerty

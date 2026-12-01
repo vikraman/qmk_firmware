@@ -61,3 +61,7 @@
 // time to read the leader hints
 #define SUPER_LEADER_TIMEOUT 2000
 #define NO_MUSIC_MODE
+
+// unicode hex input on right opt, emacs keeps left opt as meta
+#define UNICODE_SELECTED_MODES UNICODE_MODE_MACOS
+#define UNICODE_KEY_MAC KC_RIGHT_ALT

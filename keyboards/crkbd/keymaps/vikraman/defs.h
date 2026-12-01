@@ -6,13 +6,35 @@
 #include "quantum.h"
 
 // moonlander numbering
-enum layers { QWERTY, GRAPHITE, NUM, SYM, NAV, MOUSE };
+enum layers { QWERTY, GRAPHITE, NUM, SYM, NAV, MOUSE, MATH, GREEK };
 
 enum custom_keycodes {
     MAGIC = SAFE_RANGE,
     ST_MACRO_0,
     CMD_TAB,
 };
+
+// unicode_map indices, pairs are lower/shifted
+// clang-format off
+enum unicode_names {
+    // subscripts, superscripts
+    U_SUB0, U_SUB1, U_SUB2, U_SUB3, U_SUB4, U_SUB5, U_SUB6, U_SUB7, U_SUB8, U_SUB9, U_SUBMIN, U_SUBEQ,
+    U_SUP0, U_SUP1, U_SUP2, U_SUP3, U_SUP4, U_SUP5, U_SUP6, U_SUP7, U_SUP8, U_SUP9,
+    // math
+    U_FORALL, U_EXISTS, U_BULLET, U_CDOT, U_EQUIV, U_NEQUIV, U_TO, U_IMPL, U_VDASH, U_MODELS,
+    U_SIMEQ, U_CONG, U_APPROX, U_SIM, U_LANGLE, U_LBRACK2, U_RANGLE, U_RBRACK2, U_MAPSTO, U_LEADSTO,
+    U_OTIMES, U_OPLUS, U_TIMES, U_UPLUS, U_MID, U_PARALL, U_CONS, U_RATIO, U_NEG, U_BOT,
+    U_SUBSETEQ, U_SUPSETEQ, U_IN, U_NI, U_COMPOSE, U_DIAMOND, U_ELL, U_SHARP, U_FSEMI, U_TOP,
+    // shapes
+    U_HEX, U_PENT, U_TRIU, U_TRID, U_SQUARE, U_DASHBAR, U_TRIL, U_TRIR, U_BTRIR, U_WTRIR,
+    // greek
+    U_ALPHA, U_BETA, U_CHI, U_DELTA, U_DELTA_C, U_EPS, U_PHI, U_PHI_C, U_GAMMA, U_GAMMA_C,
+    U_ETA, U_IOTA, U_THETA, U_THETA_C, U_KAPPA, U_LAMBDA, U_LAMBDA_C, U_MU, U_NU, U_OMEGA,
+    U_OMEGA_C, U_PI, U_PI_C, U_RHO, U_SIGMA, U_SIGMA_C, U_TAU, U_UPS, U_VARPI, U_XI,
+    U_XI_C, U_PSI, U_PSI_C, U_ZETA,
+    U_POUND,
+};
+// clang-format on
 
 // qwerty
 #define LC_S LCTL_T(KC_S)

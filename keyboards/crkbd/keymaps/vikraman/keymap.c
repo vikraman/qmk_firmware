@@ -69,12 +69,12 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                             _______, _______, KC_BSLS,    _______, _______, _______
     ),
 
-    // right thumb holds; left hand navigates, right home has plain mods
+    // right thumb holds; left hand navigates, space and right home have plain mods
     [NAV] = LAYOUT_split_3x6_3(
         CMD_TAB,   KC_PGUP, G(KC_LBRC), KC_UP,      G(KC_RBRC), QK_LLCK,           LEADER,  SELW,    QK_REP,  QK_AREP, SENTENCE_CASE_TOGGLE, DM_REC1,
         KC_DEL,    KC_PGDN, KC_LEFT,    KC_DOWN,    KC_RGHT,    WD_BSPC,           KC_LSFT, KC_LGUI, KC_LALT, KC_LCTL, DM_PLY1, _______,
         G(KC_GRV), WD_BACK, KC_HOME,    ST_MACRO_0, KC_END,     WD_FWD,            KC_MPRV, KC_VOLD, KC_MUTE, KC_VOLU, KC_MNXT, KC_MPLY,
-                                        KC_ESC,     KC_TAB,     _______,     _______, _______, _______
+                                        KC_ESC,     KC_TAB,     KC_LSFT,     _______, _______, _______
     ),
 
     // num + sym; lock it to free the thumbs for clicks

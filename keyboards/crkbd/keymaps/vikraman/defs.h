@@ -68,9 +68,7 @@ enum unicode_names {
 #define CM_MAG RGUI_T(KC_F23)
 #define SELW SELWORD
 
-// word motion, emacs/terminal
-#define WD_BACK C(A(KC_B))
-#define WD_FWD C(A(KC_F))
+// word delete
 #define WD_BSPC A(KC_BSPC)
 
 #define CS_LCTL OSM(MOD_LCTL)

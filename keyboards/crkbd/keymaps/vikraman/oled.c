@@ -32,7 +32,7 @@ static const char hints[][2][2][11] PROGMEM = {
     [GRAPHITE] = {{"", "\x12\x12 = CAPS"}, {"", "Num+Sym=Ms"}},
     [NUM]      = {{"+Sym=Mouse", ""}, {"0 on Bspc", "\x97 = pound"}},
     [SYM]      = {{"` outer", "\\ on Spc"}, {"", ""}},
-    [NAV]      = {{"\x91" "=Cmd-Tab", "w\x1b \x1aw word"}, {"\x87Ldr \x93Sel", "\x85Rep \x86" "ARp"}},
+    [NAV]      = {{"\x91" "=Cmd-Tab", "\x13 on Spc"}, {"\x87Ldr \x93Sel", "\x85Rep \x86" "ARp"}},
     [MOUSE]    = {{"\x88=btn sel", "\x1f=lock"}, {"\x95" "AC \x96Rbt", "\x90 = boot"}},
     [MATH]     = {{"Tab+Spc", "\x13 = alt"}, {"_n subscr", "\x13 = super"}},
     [GREEK]    = {{"\x13 = caps", ""}, {"Bspc+Ent", "\x13 = caps"}},
@@ -50,13 +50,13 @@ typedef struct {
 
 // clang-format off
 static const label_t labels[] PROGMEM = {
-    {KC_DEL, {G_DEL}}, {KC_HOME, {G_HOM}}, {KC_END, {G_END}}, {KC_PGUP, {G_PGU}}, {KC_PGDN, {G_PGD}},
+    {KC_DEL, {G_DEL}}, {C(KC_A), {G_HOM}}, {C(KC_E), {G_END}}, {G(KC_UP), {G_CMD, G_UP}}, {G(KC_DOWN), {G_CMD, G_DN}}, {KC_PGUP, {G_PGU}}, {KC_PGDN, {G_PGD}},
     {KC_UP, {G_UP}}, {KC_DOWN, {G_DN}}, {KC_LEFT, {G_LT}}, {KC_RGHT, {G_RT}},
     {KC_MUTE, {G_MUT}}, {KC_VOLU, {G_VOU}}, {KC_VOLD, {G_VOD}},
     {KC_MPLY, {G_PLY}}, {KC_MNXT, {G_NXT}}, {KC_MPRV, {G_PRV}},
     {KC_LSFT, {G_SFT}}, {KC_LGUI, {G_CMD}}, {KC_LALT, {G_OPT}}, {KC_LCTL, {G_CTL}},
     {CMD_TAB, {G_WIN}}, {G(KC_LBRC), "<"}, {G(KC_RBRC), ">"}, {G(KC_GRV), "w"},
-    {WD_BACK, {'w', G_LT}}, {WD_FWD, {G_RT, 'w'}}, {WD_BSPC, {G_BSP, 'w'}},
+    {WD_BSPC, {G_BSP, 'w'}},
     {UM(U_POUND), {G_GBP}},
     {CM_MAG, {G_MAG}}, {ST_MACRO_0, {G_SEL, 'w'}}, {SELW, {G_SEL, '+'}},
     {QK_REP, {G_REP}}, {QK_AREP, {G_ARP}}, {QK_LLCK, {G_LCK}}, {LEADER, {G_LDR}}, {DM_REC1, "Rc"}, {DM_PLY1, "Pl"},

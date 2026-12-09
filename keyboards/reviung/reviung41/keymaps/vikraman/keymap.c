@@ -1,255 +1,367 @@
-/* Copyright 2020 gtips
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 2 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
+// Copyright 2026 vikraman
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include QMK_KEYBOARD_H
-
-#include <print.h>
-
 #include "defs.h"
 #include "magic.h"
-
-#define EMACS TG(_EMACS)
-#define GREEK TG(_GREEK)
-
-#define PREV G(KC_LBRC)
-#define NEXT G(KC_RBRC)
-
-enum {
-    TD_TAB_ESC,
-    TD_ESC_GRV,
-    TD_SELWORD,
-};
-
-#include "unicode.c"
-
-// clang-format off
-
-#define QWERTY DF(_QWERTY)
-#define GRAPHITE DF(_GRAPHITE)
-
-// bottom row: magic tab space bksp enter
-#define CS_LT2 LT(_NAV,    MAGIC)   // hold: nav
-#define CS_LT1 LGUI_T(KC_TAB)       // hold: cmd
-#define CS_SPC HYPR_T(KC_SPC)       // hold: hyper
-#define CS_RT1 LT(_NUM,    KC_BSPC) // hold: num
-#define CS_RT2 LT(_SYMBOL, KC_ENT)  // hold: symbol
-
-#define KC_POUN LALT(KC_3) // Mac+ANSI specific
-
-// QWERTY
-#define LC_S LCTL_T(KC_S)
-#define LA_D LALT_T(KC_D)
-#define LG_F LGUI_T(KC_F)
-#define LS_V LSFT_T(KC_V)
-#define RS_M RSFT_T(KC_M)
-#define RG_J RGUI_T(KC_J)
-#define RA_K LALT_T(KC_K)
-#define RC_L RCTL_T(KC_L)
-#define ME_G MEH_T(KC_G)
-#define ME_H MEH_T(KC_H)
-#define HY_B HYPR_T(KC_B)
-#define HY_N HYPR_T(KC_N)
-
-// GRAPHITE-MOD
-#define LC_R LCTL_T(KC_R)
-#define LA_T LALT_T(KC_T)
-#define LG_S LGUI_T(KC_S)
-#define LS_C LSFT_T(KC_C)
-#define RS_P RSFT_T(KC_P)
-#define RG_H RGUI_T(KC_H)
-#define RA_E LALT_T(KC_E)
-#define RC_I RCTL_T(KC_I)
-#define HY_V HYPR_T(KC_V)
-
-// NUM
-#define LC_COLN LCTL_T(KC_COLN)
-#define LA_DOT  LALT_T(KC_DOT)
-#define LG_COMM LGUI_T(KC_COMM)
-#define LS_HASH LSFT_T(KC_HASH)
-
-// SYMBOL
-#define LC_LT   LCTL_T(KC_LT)
-#define LA_MINS LALT_T(KC_MINS)
-#define LG_GT   LGUI_T(KC_GT)
-#define LS_COMM LSFT_T(KC_COMM)
-
-// NAV
-#define RS_RBRC RSFT_T(KC_RBRC)
-#define RG_RPRN RGUI_T(KC_RPRN)
-#define RA_LPRN LALT_T(KC_LPRN)
-#define RC_TILD RCTL_T(KC_TILD)
-
 #include "g/keymap_combo.h"
 
-const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-    [_QWERTY] = LAYOUT(
-        TD(TD_TAB_ESC),   KC_Q,   KC_W,   KC_E,  KC_R,   KC_T,            KC_Y,   KC_U,      KC_I,     KC_O,      KC_P,         KC_BSLS,
-         OSM(MOD_LCTL),   KC_A,   LC_S,   LA_D,  LG_F,   ME_G,            ME_H,   RG_J,      RA_K,     RC_L,   KC_SCLN,         KC_QUOT,
-         OSM(MOD_LSFT),   KC_Z,   KC_X,   KC_C,  LS_V,   HY_B,            HY_N,   RS_M,   KC_COMM,   KC_DOT,   KC_SLSH,  RSFT_T(KC_ENT),
-                                            CS_LT2,   CS_LT1,   CS_SPC,   CS_RT1,   CS_RT2
-    ),
+// rgb.c
+void rgb_init(void);
+void rgb_update(uint8_t break_due);
 
-    [_GRAPHITE] = LAYOUT(
-        TD(TD_TAB_ESC),   KC_Q,   KC_L,   KC_D,   KC_W,   KC_B,           KC_J,   KC_F,      KC_O,     KC_U,   KC_SCLN,         KC_BSLS,
-         OSM(MOD_LCTL),   KC_N,   LC_R,   LA_T,   LG_S,   ME_G,           KC_Y,   RG_H,      RA_E,     RC_I,      KC_A,         KC_QUOT,
-         OSM(MOD_LSFT),   KC_Z,   KC_X,   KC_M,   LS_C,   HY_V,           KC_K,   RS_P,   KC_COMM,   KC_DOT,   KC_SLSH,  RSFT_T(KC_ENT),
-                                            CS_LT2,   CS_LT1,   CS_SPC,   CS_RT1,   CS_RT2
-    ),
-
-    [_NUM] = LAYOUT(
-        _______, KC_PERC, KC_MINS, KC_PLUS,  KC_DLR, KC_AMPR,                   KC_EQL,    KC_7,    KC_8,   KC_9,  KC_CIRC, _______,
-        _______, KC_EXLM, LC_COLN,  LA_DOT, LG_COMM, KC_PIPE,                  KC_POUN,    KC_1,    KC_2,   KC_3,     KC_0, _______,
-        _______, KC_CIRC, KC_SLSH, KC_ASTR, LS_HASH, KC_TILD,                    KC_AT,    KC_4,    KC_5,   KC_6,  KC_UNDS, _______,
-                                            _______,   _______,   _______,   _______,   _______
-    ),
-
-    [_SYMBOL] = LAYOUT(
-    TD(TD_ESC_GRV), KC_DLR, KC_EXLM, KC_DQUO, KC_AMPR, KC_HASH,               KC_EQL, KC_RCBR, KC_LCBR, KC_CIRC, KC_SCLN, _______,
-        _______, KC_PIPE,   LC_LT, LA_MINS,   LG_GT,  KC_EQL,                    KC_LT, RG_RPRN, RA_LPRN, RC_TILD, KC_UNDS, _______,
-        _______, KC_CIRC, KC_COLN,  KC_DOT, LS_COMM, KC_TILD,                    KC_GT, RS_RBRC, KC_LBRC, KC_EXLM, KC_QUES, _______,
-                                            _______,   _______,   _______,   _______,   _______
-    ),
-
-    [_NAV] = LAYOUT(
-        ALT_TAB,   KC_PGUP,     PREV,          KC_UP,   NEXT, QK_LLCK,           KC_EQL, KC_RCBR, KC_LCBR, KC_CIRC, KC_SCLN,  LEADER,
-         QK_REP,   KC_PGDN,  KC_LEFT,        KC_DOWN, KC_RGHT,  KC_DEL,           KC_LT,  RG_RPRN, RA_LPRN, RC_TILD, KC_UNDS, _______,
-     ST_MACRO_0, C(KC_TAB),  KC_HOME, TD(TD_SELWORD),  KC_END,  KC_ENT,           KC_GT,  RS_RBRC, KC_LBRC, KC_EXLM, KC_QUES, _______,
-                                                _______,   _______,  _______,  _______,  _______
-    ),
-
-    [_MOUSE] = LAYOUT(
-        _______, OM_SEL1,  OM_W_L,    OM_U,  OM_W_R, QK_LLCK,                  _______, _______, _______, _______, _______, _______,
-        _______, OM_SEL2,    OM_L,    OM_D,    OM_R,  KC_DEL,                  _______, _______, _______, _______, _______, _______,
-        _______, OM_SEL3,  OM_W_D, OM_DBLS,  OM_W_U,  KC_ENT,                  _______, _______, _______, _______, _______, _______,
-                                                OM_HLDS,  OM_RELS,  OM_BTNS,  OM_FAST,  OM_SLOW
-    ),
-
-    [_EMACS] = LAYOUT(
-        EMACS,   EM_MX,   EM_FILE, EM_FIND, EM_IBUF,  EM_BUF,              EM_MAGIT, EM_PROJ,  EM_RG,   EM_AGEN,  EM_CAPT, EM_SAVE,
-        _______, C(KC_A), A(KC_B), C(KC_B), C(KC_F),  C(KC_E),               A(KC_F),  C(KC_P), C(KC_N), C(KC_K), C(KC_Y), EM_QUIT,
-        _______, EM_MARK, C(KC_W), A(KC_W), C(KC_Y),  C(KC_D),              EM_OWIN,  EM_DWIN, EM_SWIN, EM_VWIN, C(KC_SLSH),  KC_ENT,
-                                            _______,  _______,  _______,   _______,  _______
-    ),
-
-    [_GREEK] = LAYOUT(
-        GREEK, UC_MAC, UM(GR_ALPHA), UM(GR_BETA), UM(GR_GAMMA), UM(GR_DELTA),  UM(GR_EPSILON),    UM(GR_ZETA),  UM(GR_ETA),      UM(GR_THETA), UM(GR_IOTA),    UM(GR_KAPPA),
-        UM(GR_LAMBDA), UM(GR_MU), UM(GR_NU), UM(GR_XI), UM(GR_OMICRON), UM(GR_PI),    UM(GR_RHO),      UM(GR_SIGMA), UM(GR_TAU),      UM(GR_UPSILON), UM(GR_PHI),     UM(GR_CHI),
-        UM(GR_PSI), UM(GR_OMEGA), UM(GR_ALPHA_CAP), UM(GR_GAMMA_CAP), UM(GR_DELTA_CAP), UM(GR_THETA_CAP), UM(GR_LAMBDA_CAP), UM(GR_XI_CAP), UM(GR_PI_CAP), UM(GR_SIGMA_CAP), UM(GR_PHI_CAP), UM(GR_PSI_CAP),
-                                            UM(GR_OMEGA_CAP), UM(M_FORALL), UM(M_EXISTS), UM(M_IMPLIES), UM(M_IFF)
-    ),
-
-    [_ADJUST] = LAYOUT(
-        UG_VALU, UG_SATU, UG_HUEU,              UG_NEXT, UG_SPDU, UG_TOGG,       EE_CLR,   KC_F7,   KC_F8,   KC_F9,  KC_F12,   QWERTY,
-        UG_VALD, UG_SATD, UG_HUED,              UG_PREV, UG_SPDD, VK_TOGG,       UC_MAC,   KC_F1,   KC_F2,   KC_F3,  KC_F10, GRAPHITE,
-        AC_TOGG, QK_REP,  SENTENCE_CASE_TOGGLE, DB_TOGG, QK_AREP, QK_LLCK,      QK_BOOT,   KC_F4,   KC_F5,   KC_F6,  KC_F11,   QK_RBT,
-                                                  EMACS, _______,   GREEK,      _______, _______
-    ),
+// clang-format off
+const uint32_t PROGMEM unicode_map[] = {
+    [U_SUB0] = 0x2080, [U_SUB1] = 0x2081, [U_SUB2] = 0x2082, [U_SUB3] = 0x2083, [U_SUB4] = 0x2084,
+    [U_SUB5] = 0x2085, [U_SUB6] = 0x2086, [U_SUB7] = 0x2087, [U_SUB8] = 0x2088, [U_SUB9] = 0x2089,
+    [U_SUBMIN] = 0x208B, [U_SUBEQ] = 0x208C,
+    [U_SUP0] = 0x2070, [U_SUP1] = 0x00B9, [U_SUP2] = 0x00B2, [U_SUP3] = 0x00B3, [U_SUP4] = 0x2074,
+    [U_SUP5] = 0x2075, [U_SUP6] = 0x2076, [U_SUP7] = 0x2077, [U_SUP8] = 0x2078, [U_SUP9] = 0x2079,
+    [U_FORALL] = 0x2200, [U_EXISTS] = 0x2203, [U_BULLET] = 0x2219, [U_CDOT] = 0x00B7,
+    [U_EQUIV] = 0x2261, [U_NEQUIV] = 0x2262, [U_TO] = 0x2192, [U_IMPL] = 0x21D2,
+    [U_VDASH] = 0x22A2, [U_MODELS] = 0x22A8, [U_SIMEQ] = 0x2243, [U_CONG] = 0x2245,
+    [U_APPROX] = 0x2248, [U_SIM] = 0x223C, [U_LANGLE] = 0x27E8, [U_LBRACK2] = 0x27E6,
+    [U_RANGLE] = 0x27E9, [U_RBRACK2] = 0x27E7, [U_MAPSTO] = 0x21A6, [U_LEADSTO] = 0x21DD,
+    [U_OTIMES] = 0x2297, [U_OPLUS] = 0x2295, [U_TIMES] = 0x00D7, [U_UPLUS] = 0x228E,
+    [U_MID] = 0x2223, [U_PARALL] = 0x2225, [U_CONS] = 0x2237, [U_RATIO] = 0x2236,
+    [U_NEG] = 0x00AC, [U_BOT] = 0x22A5, [U_SUBSETEQ] = 0x2286, [U_SUPSETEQ] = 0x2287,
+    [U_IN] = 0x2208, [U_NI] = 0x220B, [U_COMPOSE] = 0x2218, [U_DIAMOND] = 0x22C4,
+    [U_ELL] = 0x2113, [U_SHARP] = 0x266F, [U_FSEMI] = 0xFF1B, [U_TOP] = 0x22A4,
+    [U_HEX] = 0x2B21, [U_PENT] = 0x2B20, [U_TRIU] = 0x25B3, [U_TRID] = 0x25BD,
+    [U_SQUARE] = 0x25A1, [U_DASHBAR] = 0x254E, [U_TRIL] = 0x25C5, [U_TRIR] = 0x25B9,
+    [U_BTRIR] = 0x25B8, [U_WTRIR] = 0x22B3,
+    [U_ALPHA] = 0x03B1, [U_BETA] = 0x03B2, [U_CHI] = 0x03C7, [U_DELTA] = 0x03B4, [U_DELTA_C] = 0x0394,
+    [U_EPS] = 0x03B5, [U_PHI] = 0x03C6, [U_PHI_C] = 0x03A6, [U_GAMMA] = 0x03B3, [U_GAMMA_C] = 0x0393,
+    [U_ETA] = 0x03B7, [U_IOTA] = 0x03B9, [U_THETA] = 0x03B8, [U_THETA_C] = 0x0398, [U_KAPPA] = 0x03BA,
+    [U_LAMBDA] = 0x03BB, [U_LAMBDA_C] = 0x039B, [U_MU] = 0x03BC, [U_NU] = 0x03BD, [U_OMEGA] = 0x03C9,
+    [U_OMEGA_C] = 0x03A9, [U_PI] = 0x03C0, [U_PI_C] = 0x03A0, [U_RHO] = 0x03C1, [U_SIGMA] = 0x03C3,
+    [U_SIGMA_C] = 0x03A3, [U_TAU] = 0x03C4, [U_UPS] = 0x03C5, [U_VARPI] = 0x03D6, [U_XI] = 0x03BE,
+    [U_XI_C] = 0x039E, [U_PSI] = 0x03C8, [U_PSI_C] = 0x03A8, [U_ZETA] = 0x03B6,
+    [U_POUND] = 0x00A3,
 };
 // clang-format on
 
-typedef struct {
-    bool    is_press_action;
-    uint8_t step;
-} tap;
+// clang-format off
+const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
+    [QWERTY] = LAYOUT(
+        ME_TAB,  KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSLS,
+        CS_LCTL, KC_A,    LC_S,    LA_D,    LG_F,    KC_G,                         KC_H,    RG_J,    RA_K,    RC_L,    KC_SCLN, KC_QUOT,
+        CS_LSFT, KC_Z,    KC_X,    KC_C,    LS_V,    KC_B,                         KC_N,    RS_M,    KC_COMM, KC_DOT,  KC_SLSH, CM_MAG,
+                                            KC_ESC,  NUM_TAB, HY_SPC,     NAV_BSP, SYM_ENT
+    ),
 
-enum { SINGLE_TAP = 1, SINGLE_HOLD, DOUBLE_TAP, DOUBLE_HOLD, DOUBLE_SINGLE_TAP, MORE_TAPS };
+    [GRAPHITE] = LAYOUT(
+        _______, KC_Q,    KC_L,    KC_D,    KC_W,    KC_B,                         KC_J,    KC_F,    KC_O,    KC_U,    KC_SCLN, _______,
+        _______, KC_N,    LC_R,    LA_T,    LG_S,    KC_G,                         KC_Y,    RG_H,    RA_E,    RC_I,    KC_A,    _______,
+        _______, KC_Z,    KC_X,    KC_M,    LS_C,    KC_V,                         KC_K,    RS_P,    _______, _______, _______, _______,
+                                            _______, _______, _______,    _______, _______
+    ),
 
-static tap td_state[3];
+    [NUM] = LAYOUT(
+        _______, KC_PERC, KC_MINS, KC_PLUS, KC_DLR,  KC_AMPR,                      KC_EQL,  KC_7,    KC_8,    KC_9,    KC_CIRC, _______,
+        _______, KC_EXLM, KC_COLN, KC_DOT,  KC_COMM, KC_PIPE,                      UM(U_POUND), KC_1,    KC_2,    KC_3,    KC_UNDS, _______,
+        _______, KC_CIRC, KC_SLSH, KC_ASTR, KC_HASH, KC_TILD,                      KC_AT,   KC_4,    KC_5,    KC_6,    KC_QUES, _______,
+                                            _______, _______, _______,    KC_0,    _______
+    ),
 
-static uint8_t td_step(tap_dance_state_t *state) {
-    if (state->count == 1) {
-        if (state->interrupted || !state->pressed)
-            return SINGLE_TAP;
-        else
-            return SINGLE_HOLD;
-    } else if (state->count == 2) {
-        if (state->interrupted)
-            return DOUBLE_SINGLE_TAP;
-        else if (state->pressed)
-            return DOUBLE_HOLD;
-        else
-            return DOUBLE_TAP;
-    }
-    return MORE_TAPS;
-}
+    [SYM] = LAYOUT(
+        _______, KC_DLR,  KC_EXLM, KC_DQUO, KC_AMPR, KC_HASH,                      KC_EQL,  KC_RCBR, KC_LCBR, KC_CIRC, KC_SCLN, _______,
+        KC_GRV,  KC_PIPE, KC_LABK, KC_MINS, KC_RABK, KC_EQL,                       KC_LABK, KC_RPRN, KC_LPRN, KC_TILD, KC_UNDS, _______,
+        _______, KC_CIRC, KC_SCLN, KC_DOT,  KC_COMM, KC_TILD,                      KC_RABK, KC_RBRC, KC_LBRC, KC_EXLM, KC_QUES, _______,
+                                            _______, _______, KC_BSLS,    _______, _______
+    ),
 
-static void td_esc_grv_finished(tap_dance_state_t *state, void *user_data) {
-    td_state[TD_ESC_GRV].step = td_step(state);
-    switch (td_state[TD_ESC_GRV].step) {
-        case SINGLE_TAP:
-            tap_code16(KC_ESC);
-            break;
-        case SINGLE_HOLD:
-            tap_code16(KC_GRV);
-            break;
-    }
-}
+    // right thumb holds; left hand navigates, right home has plain mods
+    [NAV] = LAYOUT(
+        CMD_TAB,   KC_PGUP, G(KC_LBRC), KC_UP,      G(KC_RBRC), QK_LLCK,           LEADER,  SELW,    QK_REP,  QK_AREP, SENTENCE_CASE_TOGGLE, _______,
+        KC_DEL,    KC_PGDN, KC_LEFT,    KC_DOWN,    KC_RGHT,    WD_BSPC,           KC_LSFT, KC_LGUI, KC_LALT, KC_LCTL, _______, _______,
+        G(KC_GRV), WD_BACK, KC_HOME,    ST_MACRO_0, KC_END,     WD_FWD,            KC_MPRV, KC_VOLD, KC_MUTE, KC_VOLU, KC_MNXT, KC_MPLY,
+                                        KC_ESC,     KC_TAB,     _______,     _______, _______
+    ),
 
-static void td_esc_grv_reset(tap_dance_state_t *state, void *user_data) {
-    td_state[TD_ESC_GRV].step = 0;
-}
+    // num + sym; lock it to free the thumbs for clicks
+    [MOUSE] = LAYOUT(
+        QK_LLCK, OM_W_U,  OM_BTNS, OM_U,    OM_DBLS, OM_FAST,                      RM_TOGG, KC_F7,   KC_F8,   KC_F9,   KC_F10,  QK_BOOT,
+        _______, OM_W_D,  OM_L,    OM_D,    OM_R,    OM_SLOW,                      RM_NEXT, KC_F4,   KC_F5,   KC_F6,   KC_F11,  TO(GRAPHITE),
+        _______, OM_RELS, OM_HLDS, OM_SEL1, OM_SEL2, OM_SEL3,                      RM_HUEU, KC_F1,   KC_F2,   KC_F3,   KC_F12,  TO(QWERTY),
+                                            OM_BTN2, _______, OM_BTN1,    AC_TOGG, _______
+    ),
 
-// tap_code16 skips process_record, module keycodes need this
-void tap_module_keycode(uint16_t keycode) {
-    keyrecord_t record = {
-        .event =
-            {
-                .key     = {.row = 254, .col = 254},
-                .time    = (uint16_t)(timer_read() | 1),
-                .type    = KEY_EVENT,
-                .pressed = true,
-            },
-        .keycode = keycode,
-    };
-    process_record(&record);
-    record.event.pressed = false;
-    record.event.time    = (uint16_t)(timer_read() | 1);
-    process_record(&record);
-}
+    // tab+spc held; subscripts where num has digits, shift for superscripts
+    [MATH] = LAYOUT(
+        UP(U_SUBSETEQ, U_SUPSETEQ), UP(U_FORALL, U_EXISTS), UP(U_BULLET, U_CDOT), UP(U_EQUIV, U_NEQUIV), UP(U_TO, U_IMPL), UP(U_VDASH, U_MODELS),
+                                    UP(U_HEX, U_PENT), UP(U_SUB7, U_SUP7), UP(U_SUB8, U_SUP8), UP(U_SUB9, U_SUP9), UP(U_TRIL, U_TRIR), UP(U_ELL, U_SHARP),
+        UP(U_IN, U_NI), UP(U_SIMEQ, U_CONG), UP(U_APPROX, U_SIM), UP(U_LBRACK2, U_LANGLE), UP(U_RBRACK2, U_RANGLE), UP(U_MAPSTO, U_LEADSTO),
+                                    UP(U_TRIU, U_TRID), UP(U_SUB1, U_SUP1), UP(U_SUB2, U_SUP2), UP(U_SUB3, U_SUP3), UP(U_BTRIR, U_WTRIR), UP(U_FSEMI, U_TOP),
+        _______, UP(U_OTIMES, U_OPLUS), UP(U_TIMES, U_UPLUS), UP(U_MID, U_PARALL), UP(U_CONS, U_RATIO), UP(U_NEG, U_BOT),
+                                    UP(U_SQUARE, U_DASHBAR), UP(U_SUB4, U_SUP4), UP(U_SUB5, U_SUP5), UP(U_SUB6, U_SUP6), UP(U_SUBMIN, U_SUBEQ), _______,
+                                            _______, _______, _______,    UP(U_SUB0, U_SUP0), UP(U_COMPOSE, U_DIAMOND)
+    ),
 
-static void td_selword_finished(tap_dance_state_t *state, void *user_data) {
-    td_state[TD_SELWORD].step = td_step(state);
-    switch (td_state[TD_SELWORD].step) {
-        case SINGLE_TAP:
-            tap_module_keycode(SELWORD); // forward word
-            break;
-        case SINGLE_HOLD:
-            tap_module_keycode(SELLUP); // line up
-            break;
-        case DOUBLE_TAP:
-            tap_module_keycode(SELWBAK); // backward word
-            break;
-    }
-}
-
-static void td_selword_reset(tap_dance_state_t *state, void *user_data) {
-    td_state[TD_SELWORD].step = 0;
-}
-
-tap_dance_action_t tap_dance_actions[] = {
-    [TD_TAB_ESC] = ACTION_TAP_DANCE_DOUBLE(KC_TAB, KC_ESC),
-    [TD_ESC_GRV] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, td_esc_grv_finished, td_esc_grv_reset),
-    [TD_SELWORD] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, td_selword_finished, td_selword_reset),
+    // bspc+ent held; quail \G letters, shift for capitals
+    [GREEK] = LAYOUT(
+        _______, _______,    UM(U_VARPI),              UM(U_EPS),                UM(U_RHO),            UM(U_TAU),                  UP(U_PSI, U_PSI_C), UM(U_UPS),          UM(U_IOTA),  UP(U_OMEGA, U_OMEGA_C),   UP(U_PI, U_PI_C), _______,
+        _______, UM(U_ALPHA), UP(U_SIGMA, U_SIGMA_C),  UP(U_DELTA, U_DELTA_C),   UP(U_PHI, U_PHI_C),   UP(U_GAMMA, U_GAMMA_C),     UM(U_ETA),          UP(U_THETA, U_THETA_C), UM(U_KAPPA), UP(U_LAMBDA, U_LAMBDA_C), _______,          _______,
+        _______, UM(U_ZETA), UP(U_XI, U_XI_C),         UM(U_CHI),                _______,              UM(U_BETA),                 UM(U_NU),           UM(U_MU),           _______,     _______,                  _______,          _______,
+                                            _______, _______, _______,    _______, _______
+    ),
 };
 
-// Shift + Backspace → Forward Delete
-const key_override_t shift_bksp_del = ko_make_basic(MOD_MASK_SHIFT, KC_BSPC, KC_DEL);
+// thumbs neither hand
+const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
+    'L', 'L', 'L', 'L', 'L', 'L',           'R', 'R', 'R', 'R', 'R', 'R',
+    'L', 'L', 'L', 'L', 'L', 'L',           'R', 'R', 'R', 'R', 'R', 'R',
+    'L', 'L', 'L', 'L', 'L', 'L',           'R', 'R', 'R', 'R', 'R', 'R',
+                   '*', '*', '*', '*', '*'
+);
+// clang-format on
 
-const key_override_t *const key_overrides[] = {
-    &shift_bksp_del,
-};
+// chordal hold exceptions
+bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t *tap_hold_record, uint16_t other_keycode, keyrecord_t *other_record) {
+    switch (tap_hold_keycode) {
+        // pinky meh, any hand
+        case ME_TAB:
+            return true;
+        // thumb cmd, permissive
+        case CM_MAG:
+            return get_chordal_hold_default(tap_hold_record, other_record);
+    }
+    // hrms and space only hold past the term
+    if (IS_QK_MOD_TAP(tap_hold_keycode)) return false;
+    return get_chordal_hold_default(tap_hold_record, other_record);
+}
 
-#include "callbacks.c"
-#include "rgb.c"
+// only meh switches early; layer taps rely on permissive hold
+bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
+    return keycode == ME_TAB;
+}
+
+// resting the thumb on space still types it
+bool get_retro_tapping(uint16_t keycode, keyrecord_t *record) {
+    return keycode == HY_SPC;
+}
+
+uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case HY_SPC:
+        case ME_TAB:
+            return 150;
+        default:
+            return TAPPING_TERM;
+    }
+}
+
+uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case HY_SPC:
+        case ME_TAB:
+            return 150;
+        // tap then hold repeats
+        case NAV_BSP:
+            return 120;
+        default:
+            if (IS_QK_MOD_TAP(keycode)) return 100;
+            return 0;
+    }
+}
+
+// thumb taps settle as taps mid-typing too; not enter, a stray one sends
+bool is_flow_tap_key(uint16_t keycode) {
+    if ((get_mods() & (MOD_MASK_CG | MOD_BIT_LALT)) != 0) return false;
+    switch (get_tap_keycode(keycode)) {
+        case KC_SPC:
+        case KC_A ... KC_Z:
+        case KC_DOT:
+        case KC_COMM:
+        case KC_SCLN:
+        case KC_SLSH:
+        case KC_BSPC:
+        case KC_F23:
+            return true;
+    }
+    return false;
+}
+
+uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_keycode) {
+    // fast deletes then a hold
+    if (get_tap_keycode(prev_keycode) == KC_BSPC) return 0;
+    if (is_flow_tap_key(keycode) && is_flow_tap_key(prev_keycode)) return FLOW_TAP_TERM;
+    return 0;
+}
+
+// magic falls back to repeat, so never remember it
+bool remember_last_key_user(uint16_t keycode, keyrecord_t *record, uint8_t *remembered_mods) {
+    return keycode != MAGIC && keycode != CM_MAG;
+}
+
+// hyper/meh held: a settled hrm hold types its letter, so slow hotkeys never pick up cmd
+#define FORCED_TAPS_MAX 4
+static struct {
+    keypos_t pos;
+    uint16_t kc;
+} forced_taps[FORCED_TAPS_MAX];
+
+// runs after tap-hold settles, so layer-tap keys already carry their layer keycode
+static bool process_forced_taps(uint16_t keycode, keyrecord_t *record) {
+    keypos_t pos = record->event.key;
+    if (!record->event.pressed) {
+        for (uint8_t i = 0; i < FORCED_TAPS_MAX; i++) {
+            if (forced_taps[i].kc != KC_NO && forced_taps[i].pos.row == pos.row && forced_taps[i].pos.col == pos.col) {
+                unregister_code16(forced_taps[i].kc);
+                forced_taps[i].kc = KC_NO;
+                return false;
+            }
+        }
+        return true;
+    }
+    if (!IS_QK_MOD_TAP(keycode) || record->tap.count) return true;
+    uint16_t tap = QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
+    // letters only; space, tab and the magic thumb keep their holds
+    if (tap < KC_A || tap > KC_Z) return true;
+    uint8_t mods = get_mods() | get_oneshot_mods();
+    if (!(mods & MOD_MASK_CTRL) || !(mods & MOD_MASK_SHIFT) || !(mods & MOD_MASK_ALT)) return true;
+    for (uint8_t i = 0; i < FORCED_TAPS_MAX; i++) {
+        if (forced_taps[i].kc == KC_NO) {
+            forced_taps[i].pos = pos;
+            forced_taps[i].kc  = tap;
+            register_code16(tap);
+            return false;
+        }
+    }
+    return true;
+}
+
+// cmd stays down until nav is released or another key is used
+static bool cmd_tab_active = false;
+
+static void cmd_tab_end(void) {
+    if (!cmd_tab_active) return;
+    unregister_mods(MOD_BIT(KC_LGUI));
+    cmd_tab_active = false;
+}
+
+layer_state_t layer_state_set_user(layer_state_t state) {
+    // tri-layer would clear a locked mouse
+    if (!is_layer_locked(MOUSE)) state = update_tri_layer_state(state, NUM, SYM, MOUSE);
+    if (!layer_state_cmp(state, NAV)) cmd_tab_end();
+    return state;
+}
+
+void keyboard_post_init_user(void) {
+    rgb_init();
+}
+
+// break reminder: continuous typing, reset by an idle gap
+#define BREAK_AFTER (25 * 60000UL)
+#define BREAK_RAMP (10 * 60000UL)
+#define BREAK_IDLE (2 * 60000UL)
+static uint32_t typing_since = 0;
+static uint32_t last_press   = 0;
+
+static void track_typing(void) {
+    uint32_t now = timer_read32();
+    if (!last_press || TIMER_DIFF_32(now, last_press) > BREAK_IDLE) typing_since = now;
+    last_press = now;
+}
+
+static uint8_t break_level(void) {
+    if (!last_press || timer_elapsed32(last_press) > BREAK_IDLE) return 0;
+    uint32_t t = TIMER_DIFF_32(last_press, typing_since);
+    if (t < BREAK_AFTER) return 0;
+    t -= BREAK_AFTER;
+    return t >= BREAK_RAMP ? 255 : 1 + t * 254 / BREAK_RAMP;
+}
+
+void housekeeping_task_user(void) {
+    rgb_update(break_level());
+}
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (record->event.pressed) track_typing();
+
+    // one-shot shift picks the pair, then must not leak into the hex digits
+    if (keycode >= QK_UNICODEMAP) {
+        if (record->event.pressed) {
+            uint8_t index = unicodemap_index(keycode);
+            clear_oneshot_mods();
+            register_unicodemap(index);
+        }
+        return false;
+    }
+
+    // switcher ends on the physical nav release (lock too) or any other key
+    if (cmd_tab_active) {
+        if (keycode == NAV_BSP && !record->event.pressed) {
+            cmd_tab_end();
+        } else if (record->event.pressed) {
+            switch (keycode) {
+                case CMD_TAB:
+                case KC_LEFT:
+                case KC_RGHT:
+                case KC_UP:
+                case KC_DOWN:
+                case KC_LSFT:
+                    break;
+                default:
+                    cmd_tab_end();
+            }
+        }
+    }
+
+    if (!process_forced_taps(keycode, record)) return false;
+
+    // magic keeps its cycle
+    if (keycode == CM_MAG) {
+        if (record->tap.count) magic_update_buffer(MAGIC, record);
+    } else {
+        magic_update_buffer(keycode, record);
+    }
+
+    // double tap ctrl: caps word, only with nothing between (emacs C-c C-c)
+    static uint16_t last_lctl_press = 0;
+    if (record->event.pressed && keycode != CS_LCTL) last_lctl_press = 0;
+
+    switch (keycode) {
+        case CM_MAG:
+            if (record->tap.count) {
+                magic_expand(record);
+                return false;
+            }
+            break;
+        case CS_LCTL: {
+            // caps word sees the first tap and turns off; remember its state from before
+            static bool lctl_double_tapped = false;
+            static bool caps_was_on        = false;
+            if (record->event.pressed) {
+                lctl_double_tapped = last_lctl_press && timer_elapsed(last_lctl_press) < 200;
+                if (!lctl_double_tapped) caps_was_on = is_caps_word_on();
+                last_lctl_press = lctl_double_tapped ? 0 : (timer_read() | 1);
+            } else if (lctl_double_tapped) {
+                if (caps_was_on) {
+                    caps_word_off();
+                    clear_oneshot_mods();
+                } else {
+                    caps_word_on();
+                }
+                lctl_double_tapped = false;
+            }
+            break;
+        }
+        case CMD_TAB:
+            if (record->event.pressed) {
+                if (!cmd_tab_active) {
+                    cmd_tab_active = true;
+                    register_mods(MOD_BIT(KC_LGUI));
+                }
+                tap_code(KC_TAB);
+            }
+            return false;
+        case ST_MACRO_0:
+            // macos word select
+            if (record->event.pressed) {
+                SEND_STRING(SS_LALT(SS_TAP(X_RIGHT)) SS_DELAY(50) SS_LALT(SS_TAP(X_LEFT)) SS_DELAY(50) SS_LALT(SS_LSFT(SS_TAP(X_RIGHT))));
+            }
+            return false;
+    }
+    return true;
+}

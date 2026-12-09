@@ -1,3 +1,6 @@
+// Copyright 2026 vikraman
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #pragma once
 
 // expands a snippet, '@' marks where the cursor ends up

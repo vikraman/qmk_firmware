@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
-enum layer_names { _QWERTY, _GRAPHITE, _NUM, _SYMBOL, _NAV, _MOUSE, _EMACS, _LATEX, _GREEK, _ADJUST };
+enum layer_names { _QWERTY, _GRAPHITE, _NUM, _SYMBOL, _NAV, _MOUSE, _EMACS, _GREEK, _ADJUST };
 
 enum custom_keycodes {
-    SC_TOGG = SAFE_RANGE,
+    // label only; LT() truncates the tap keycode, dispatch is on CS_LT1
+    MAGIC = SAFE_RANGE,
 
-    MAGIC,
-    REPEAT,
     MOUSE_L,
+    EMACS_L,
     ALT_TAB,
+    ST_MACRO_0,
 
     EM_MX,
     EM_SAVE,
@@ -29,32 +30,6 @@ enum custom_keycodes {
     EM_RG,
     EM_AGEN,
     EM_CAPT,
-    LT_BEG,
-    LT_END,
-    LT_FRAC,
-    LT_SQRT,
-    LT_SUM,
-    LT_INT,
-    LT_TEXT,
-    LT_MATH,
-    LT_DMATH,
-    LT_SUB,
-    LT_SUP,
-    LT_EQN,
-    LT_ALN,
-    LT_CAS,
-    LT_BMAT,
-    LT_THM,
-    LT_LEM,
-    LT_PRF,
-    LT_ITEM,
-    LT_ENUM,
-    LT_DEF,
-    LT_COR,
-    LT_SEC,
-    LT_SSEC,
-    LT_REF,
-    LT_LBL,
 };
 
 enum unicode_names {

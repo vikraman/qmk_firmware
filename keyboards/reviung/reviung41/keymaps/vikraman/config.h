@@ -13,16 +13,18 @@
 #define RGBLIGHT_DEFAULT_VAL 64
 
 // Tap Hold keys
-#define TAPPING_TERM 120
+#define TAPPING_TERM 180
 #define TAPPING_TERM_PER_KEY
 #define QUICK_TAP_TERM 120
 #define QUICK_TAP_TERM_PER_KEY
 #define CHORDAL_HOLD
+// applies ctrl/shift mod-taps on key down; gui/alt/meh/hyper are excluded by
+// default so there is no flashing-mods problem
 #define SPECULATIVE_HOLD
-#define PERMISSIVE_HOLD
-#define PERMISSIVE_HOLD_PER_KEY
+// chordal + speculative hold supersede it
+#undef PERMISSIVE_HOLD
 #define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
-#define FLOW_TAP_TERM 40
+#define FLOW_TAP_TERM 150
 
 // Caps Word
 #define DOUBLE_TAP_SHIFT_TURNS_ON_CAPS_WORD
@@ -39,23 +41,3 @@
 #define COMBO_STRICT_TIMER
 #define COMBOS_MUST_HOLD_PER_COMBO
 
-#define MK_COMBINED
-
-#undef MOUSEKEY_DELAY
-#define MOUSEKEY_DELAY 0
-#undef MOUSEKEY_INTERVAL
-#define MOUSEKEY_INTERVAL 8
-#undef MOUSEKEY_MOVE_DELTA
-#define MOUSEKEY_MOVE_DELTA 1
-#undef MOUSEKEY_MAX_SPEED
-#define MOUSEKEY_MAX_SPEED 32
-#undef MOUSEKEY_TIME_TO_MAX
-#define MOUSEKEY_TIME_TO_MAX 60
-#undef MOUSEKEY_WHEEL_DELAY
-#define MOUSEKEY_WHEEL_DELAY 0
-#undef MOUSEKEY_WHEEL_INTERVAL
-#define MOUSEKEY_WHEEL_INTERVAL 80
-#undef MOUSEKEY_WHEEL_MAX_SPEED
-#define MOUSEKEY_WHEEL_MAX_SPEED 8
-#undef MOUSEKEY_WHEEL_TIME_TO_MAX
-#define MOUSEKEY_WHEEL_TIME_TO_MAX 40

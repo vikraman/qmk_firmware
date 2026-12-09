@@ -17,11 +17,10 @@ typedef struct {
 
 #define RGB_LAYER_CONFIG(X)                      \
     X(NUM, _NUM, HSV_ORANGE, num_layer)          \
-    X(SYMBOL, _SYMBOL, HSV_YELLOW, symbol_layer) \
+    X(SYMBOL, _SYMBOL, HSV_ORANGE, symbol_layer) \
     X(NAV, _NAV, HSV_CYAN, nav_layer)            \
-    X(MOUSE, _MOUSE, HSV_BLUE, mouse_layer)      \
+    X(MOUSE, _MOUSE, HSV_AZURE, mouse_layer)     \
     X(EMACS, _EMACS, HSV_GREEN, emacs_layer)     \
-    X(LATEX, _LATEX, HSV_MAGENTA, latex_layer)   \
     X(GREEK, _GREEK, HSV_PURPLE, greek_layer)    \
     X(ADJUST, _ADJUST, HSV_WHITE, adjust_layer)
 
@@ -187,7 +186,10 @@ layer_state_t default_layer_state_set_user(layer_state_t state) {
 layer_state_t layer_state_set_user(layer_state_t state) {
     static uint8_t previous_active_layer = RGBLIGHT_MAX_LAYERS;
 
-    state = update_tri_layer_state(state, _NAV, _NUM, _ADJUST);
+    // tri-layer would clear a locked _ADJUST
+    if (!is_layer_locked(_ADJUST)) {
+        state = update_tri_layer_state(state, _NUM, _SYMBOL, _ADJUST);
+    }
     set_indicator_layers(state);
     set_modifier_layers(get_modifier_combo());
 

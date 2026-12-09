@@ -1,0 +1,59 @@
+#include "leader_fns.h"
+
+// personal info
+SEQ_STR(email, (KC_E, KC_M), "vikraman.choudhury@gmail.com")
+SEQ_STR(name, (KC_N, KC_M), "Vikraman")
+SEQ_STR(lastname, (KC_L, KC_N), "Choudhury")
+SEQ_STR(fullname, (KC_F, KC_N), "Vikraman Choudhury")
+SEQ_STR(site, (KC_S, KC_I), "https://vikraman.org")
+
+// misc snippets
+SEQ_STR(github, (KC_G, KC_H), "git@github.com:")
+SEQ_STR(shbash, (KC_S, KC_H), "#!/usr/bin/env bash")
+SEQ_STR(shpy, (KC_S, KC_P), "#!/usr/bin/env python3")
+SEQ_STR(todo, (KC_T, KC_D), "// TODO: ")
+
+// bracket/quote pairs, cursor placed between
+SEQ_FUN(paren, (KC_P, KC_N), leader_snip, PSTR("(@)"))
+SEQ_FUN(brace, (KC_B, KC_R), leader_snip, PSTR("{@}"))
+SEQ_FUN(bracket, (KC_B, KC_K), leader_snip, PSTR("[@]"))
+SEQ_FUN(angle, (KC_A, KC_N), leader_snip, PSTR("<@>"))
+SEQ_FUN(dquote, (KC_D, KC_Q), leader_snip, PSTR("\"@\""))
+SEQ_FUN(squote, (KC_S, KC_Q), leader_snip, PSTR("'@'"))
+
+// LaTeX environments, prefixed L
+SEQ_FUN(doc, (KC_L, KC_D), leader_tex_env, PSTR("document"))
+SEQ_FUN(eq, (KC_L, KC_Q), leader_tex_env, PSTR("equation"))
+SEQ_FUN(align, (KC_L, KC_A), leader_tex_env, PSTR("align"))
+SEQ_FUN(figure, (KC_L, KC_F), leader_tex_env, PSTR("figure"))
+SEQ_FUN(tabular, (KC_L, KC_T), leader_tex_env, PSTR("tabular"))
+SEQ_FUN(theorem, (KC_L, KC_H), leader_tex_env, PSTR("theorem"))
+SEQ_FUN(proof, (KC_L, KC_P), leader_tex_env, PSTR("proof"))
+SEQ_FUN(lemma, (KC_L, KC_M), leader_tex_env, PSTR("lemma"))
+SEQ_FUN(verbatim, (KC_L, KC_V), leader_tex_env, PSTR("verbatim"))
+SEQ_FUN(quote, (KC_L, KC_O), leader_tex_env, PSTR("quote"))
+SEQ_FUN(matrix, (KC_L, KC_X), leader_tex_env, PSTR("pmatrix"))
+SEQ_FUN(center, (KC_L, KC_C), leader_tex_env, PSTR("center"))
+SEQ_FUN(cases, (KC_L, KC_S), leader_tex_env, PSTR("cases"))
+SEQ_FUN(bmatrix, (KC_L, KC_B), leader_tex_env, PSTR("bmatrix"))
+SEQ_FUN(definition, (KC_L, KC_G), leader_tex_env, PSTR("definition"))
+SEQ_FUN(corollary, (KC_L, KC_R), leader_tex_env, PSTR("corollary"))
+SEQ_FUN(itemize, (KC_L, KC_I), leader_tex_list, PSTR("itemize"))
+SEQ_FUN(enumerate, (KC_L, KC_E), leader_tex_list, PSTR("enumerate"))
+
+// inline math, prefixed M
+SEQ_FUN(frac, (KC_M, KC_F), leader_snip, PSTR("\\frac{@}{}"))
+SEQ_FUN(sqrt, (KC_M, KC_Q), leader_snip, PSTR("\\sqrt{@}"))
+SEQ_FUN(sum, (KC_M, KC_U), leader_snip, PSTR("\\sum_{@}^{}"))
+SEQ_FUN(integral, (KC_M, KC_I), leader_snip, PSTR("\\int_{@}^{}"))
+SEQ_FUN(text, (KC_M, KC_T), leader_snip, PSTR("\\text{@}"))
+SEQ_FUN(math, (KC_M, KC_M), leader_snip, PSTR("$@$"))
+SEQ_FUN(dmath, (KC_M, KC_D), leader_snip, PSTR("\\[@\\]"))
+SEQ_FUN(sub, (KC_M, KC_B), leader_snip, PSTR("_{@}"))
+SEQ_FUN(sup, (KC_M, KC_P), leader_snip, PSTR("^{@}"))
+
+// document structure and refs, prefixed R
+SEQ_FUN(section, (KC_R, KC_S), leader_snip, PSTR("\\section{@}"))
+SEQ_FUN(subsection, (KC_R, KC_U), leader_snip, PSTR("\\subsection{@}"))
+SEQ_FUN(ref, (KC_R, KC_R), leader_snip, PSTR("\\ref{@}"))
+SEQ_FUN(label, (KC_R, KC_L), leader_snip, PSTR("\\label{@}"))

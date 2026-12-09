@@ -8,6 +8,10 @@ static inline bool is_hrm(uint16_t keycode) {
         case LA_D:
         case LG_F:
         case LS_V:
+        case ME_G:
+        case ME_H:
+        case HY_B:
+        case HY_N:
         case RS_M:
         case RG_J:
         case RA_K:
@@ -17,6 +21,8 @@ static inline bool is_hrm(uint16_t keycode) {
         case LC_R:
         case LA_T:
         case LG_S:
+        case LS_C:
+        case HY_V:
 
         case RS_P:
         case RG_H:
@@ -58,7 +64,7 @@ uint16_t get_combo_term(uint16_t combo_index, combo_t *combo) {
 }
 
 bool get_combo_must_hold(uint16_t combo_index, combo_t *combo) {
-    if (combo_index == CM_MOUSE) {
+    if (combo_index == CM_MOUSE || combo_index == BN_EMACS) {
         return true;
     }
     return false;
@@ -92,8 +98,9 @@ static bool is_home_row_mod(uint16_t keycode) {
     }
 }
  */
+// qmk's flow tap guard only sees real mods; count one-shot mods too
 bool is_flow_tap_key(uint16_t keycode) {
-    if ((get_mods() & (MOD_MASK_CG)) != 0) {
+    if (((get_mods() | get_oneshot_mods()) & (MOD_MASK_CG | MOD_BIT_LALT)) != 0) {
         return false;
     }
     switch (get_tap_keycode(keycode)) {
@@ -103,8 +110,6 @@ bool is_flow_tap_key(uint16_t keycode) {
         case KC_COMM:
         case KC_SCLN:
         case KC_SLSH:
-        case REPEAT:
-        case MAGIC:
             return true;
     }
     return false;
@@ -135,42 +140,23 @@ uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_
 }
 
 uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
-    switch (keycode) {
-        // special exceptions go here
-        default:
-            break;
-    }
-
-    // Disable key repeating on other home row mod keys
-    if (is_hrm(keycode)) {
-        return 0;
-    }
-    return QUICK_TAP_TERM;
+    if (keycode == CS_SPC) return 150; // double space
+    if (IS_QK_MOD_TAP(keycode)) return 100;
+    return 0;
 }
 
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
-        // special exceptions go here
+        case CS_SPC:
+            return 150; // thumb, strongest
+        case LC_S:
+        case RC_L:
+        case LC_R:
+        case RC_I:
+            return 200; // ring
         default:
-            break;
+            return TAPPING_TERM;
     }
-
-    uint8_t mod = mod_config(QK_MOD_TAP_GET_MODS(keycode));
-
-    if (mod & MOD_LSFT || mod & MOD_RSFT) {
-        return 200;
-    }
-    if (mod & MOD_LCTL || mod & MOD_RCTL) {
-        return 200;
-    }
-    if (mod & MOD_LALT || mod & MOD_RALT) {
-        return 200;
-    }
-    if (mod & MOD_LGUI || mod & MOD_RGUI) {
-        return 200;
-    }
-
-    return TAPPING_TERM;
 }
 
 bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
@@ -188,25 +174,73 @@ bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
+// matrix is 6 cols x 7 rows: rows 0-2 are the left half, 3-5 the right
+static inline bool is_outer_column(keypos_t pos) {
+    if (pos.row <= 2) return pos.col == 0;
+    if (pos.row <= 5) return pos.col == 5;
+    return false; // thumb row
+}
+
 bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t *tap_hold_record, uint16_t other_keycode,
                       keyrecord_t *other_record) {
-    if (is_hrm(tap_hold_keycode)) {
-        if (other_record->event.key.col == 0 || other_record->event.key.col == 11) {
-            return true;
+    // same mod both hands is a roll
+    if (IS_QK_MOD_TAP(tap_hold_keycode) && IS_QK_MOD_TAP(other_keycode)) {
+        // mask off the left/right flag
+        uint8_t mods_a = QK_MOD_TAP_GET_MODS(tap_hold_keycode) & 0x0F;
+        uint8_t mods_b = QK_MOD_TAP_GET_MODS(other_keycode) & 0x0F;
+        if (mods_a == mods_b) {
+            return false;
         }
-    } else {
-        return get_chordal_hold_default(tap_hold_record, other_record);
     }
 
-    switch (tap_hold_keycode) {
-        case CS_LT1:
-            return true;
-            // special exceptions go here
-        default:
-            break;
+    // layer taps always hold; the tri-layer is two thumbs
+    if (IS_QK_LAYER_TAP(tap_hold_keycode) || IS_QK_LAYER_TAP_TOGGLE(tap_hold_keycode)) return true;
+
+    // outer columns are pinky reaches, never a roll
+    if (is_hrm(tap_hold_keycode) && is_outer_column(other_record->event.key)) {
+        return true;
     }
 
     return get_chordal_hold_default(tap_hold_record, other_record);
+}
+
+// mods held means hotkey, not chord; bypass tap-hold so hrms type their letter
+#define FORCED_TAPS_MAX 4
+static struct {
+    uint8_t  row, col;
+    uint16_t kc;
+} forced_taps[FORCED_TAPS_MAX];
+
+bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (!IS_QK_MOD_TAP(keycode)) {
+        return true; // layer taps still hold
+    }
+
+    if (record->event.pressed) {
+        if (((get_mods() | get_oneshot_mods()) & MOD_MASK_CSAG) == 0) {
+            return true;
+        }
+        uint16_t tap_kc = QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
+        for (uint8_t i = 0; i < FORCED_TAPS_MAX; i++) {
+            if (forced_taps[i].kc == KC_NO) {
+                forced_taps[i].row = record->event.key.row;
+                forced_taps[i].col = record->event.key.col;
+                forced_taps[i].kc  = tap_kc;
+                register_code16(tap_kc);
+                return false;
+            }
+        }
+        return true; // table full, normal tap-hold
+    }
+
+    for (uint8_t i = 0; i < FORCED_TAPS_MAX; i++) {
+        if (forced_taps[i].kc != KC_NO && forced_taps[i].row == record->event.key.row && forced_taps[i].col == record->event.key.col) {
+            unregister_code16(forced_taps[i].kc);
+            forced_taps[i].kc = KC_NO;
+            return false;
+        }
+    }
+    return true;
 }
 
 bool process_mouse_combo(uint16_t keycode, keyrecord_t *record) {
@@ -216,6 +250,13 @@ bool process_mouse_combo(uint16_t keycode, keyrecord_t *record) {
                 layer_on(_MOUSE);
             } else if (!is_layer_locked(_MOUSE)) {
                 layer_off(_MOUSE);
+            }
+            return false;
+        case EMACS_L:
+            if (record->event.pressed) {
+                layer_on(_EMACS);
+            } else if (!is_layer_locked(_EMACS)) {
+                layer_off(_EMACS);
             }
             return false;
     }
@@ -235,7 +276,7 @@ bool process_alt_tab(uint16_t keycode, keyrecord_t *record) {
         }
         return false;
     }
-    if (keycode == CS_LT1) {
+    if (keycode == CS_LT2) {
         if (!record->event.pressed) {
             if (alt_on) {
                 alt_on = false;
@@ -287,38 +328,40 @@ bool process_home_row_mods(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
+// LT() truncates its tap keycode, so dispatch on the layer-tap itself
 bool process_magic(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
-        case CS_LT1:
-            if (record->event.pressed && record->tap.count) {
-                dprintf("magic tap ignored");
+        case CS_LT2:
+            if (record->tap.count) {
+                magic_expand(record);
                 return false;
-            } else if (record->event.pressed) {
-                return true;
-            }
-            return true;
-        case CS_RT1:
-            if (record->event.pressed && record->tap.count) {
-                dprintf("repeat tap ignored");
-                return false;
-            } else if (record->event.pressed) {
-                return true;
             }
             return true;
     }
     return true;
 }
 
+bool process_st_macro(uint16_t keycode, keyrecord_t *record) {
+    if (keycode == ST_MACRO_0) {
+        if (record->event.pressed) {
+            SEND_STRING(SS_LCTL(SS_TAP(X_RIGHT)) SS_DELAY(100) SS_LCTL(SS_TAP(X_LEFT)) SS_DELAY(100) SS_LCTL(SS_LSFT(SS_TAP(X_RIGHT))));
+        }
+        return false;
+    }
+    return true;
+}
+
 #include "emacs.c"
-#include "latex.c"
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    magic_update_buffer(keycode, record);
+
     if (!process_mouse_combo(keycode, record)) return false;
     if (!process_alt_tab(keycode, record)) return false;
     if (!process_home_row_mods(keycode, record)) return false;
+    if (!process_st_macro(keycode, record)) return false;
     if (!process_magic(keycode, record)) return false;
     if (!process_emacs(keycode, record)) return false;
-    if (!process_latex(keycode, record)) return false;
 
     return true;
 }

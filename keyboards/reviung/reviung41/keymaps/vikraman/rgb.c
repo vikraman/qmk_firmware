@@ -6,6 +6,7 @@
 #include QMK_KEYBOARD_H
 #include "defs.h"
 #include "magic.h"
+#include "keycoach.h"
 
 #define IND_START (RGBLIGHT_LED_COUNT / 2 - 2)
 #define IND_COUNT 4
@@ -66,7 +67,15 @@ void rgb_init(void) {
     rgblight_layers = rgb_layers;
 }
 
+static bool break_on;
+
+// keycoach status flags
+uint8_t keycoach_flags_user(void) {
+    return (leader_on ? KEYCOACH_F_LEADER : 0) | (rec ? KEYCOACH_F_MACRO : 0) | (break_on ? KEYCOACH_F_BREAK : 0);
+}
+
 void rgb_update(uint8_t break_due) {
+    break_on = break_due;
     // blink phases
     bool fast = timer_read() & 0x100;
     bool slow = timer_read() & 0x400;

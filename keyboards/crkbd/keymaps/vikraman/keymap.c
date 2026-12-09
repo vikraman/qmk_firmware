@@ -6,6 +6,7 @@
 #include "magic.h"
 #include "transactions.h"
 #include "g/keymap_combo.h"
+#include "keycoach.h"
 
 // clang-format off
 const uint32_t PROGMEM unicode_map[] = {
@@ -339,6 +340,11 @@ void housekeeping_task_user(void) {
             last_sync = timer_read32();
         }
     }
+}
+
+// keycoach status flags
+uint8_t keycoach_flags_user(void) {
+    return (user_sync.leader_active ? KEYCOACH_F_LEADER : 0) | (user_sync.macro_rec ? KEYCOACH_F_MACRO : 0) | (user_sync.break_due ? KEYCOACH_F_BREAK : 0);
 }
 
 // recording cue

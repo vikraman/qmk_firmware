@@ -1,0 +1,8 @@
+{
+    "module_name": "KeyCoach",
+    "maintainer": "vikraman",
+    "license": "GPL-2.0-or-later",
+    "features": {
+        "raw": true
+    }
+}

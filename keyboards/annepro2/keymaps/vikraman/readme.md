@@ -79,6 +79,14 @@ Cmd and left Opt are both Meta, so the emacs config stays as is.
 
 ## Flash budget
 
-48 KB of firmware space; this build uses ~48.7 KB. To fit, it drops
-autocorrect, lumino (Fn has built-in brightness keys instead) and the
-palettefx effects other than reactive, and keeps only six palettes.
+48 KB of firmware space; this build uses ~48.8 KB (156 bytes free). To fit,
+it drops autocorrect, lumino (Fn has built-in brightness keys instead), NKRO
+and palettefx; the base effect is QMK's solid reactive, and `hue+` sets its
+colour. Those last two made room for the keycoach module.
+
+## KeyCoach
+
+The `vikraman/keycoach` module (`modules/vikraman/keycoach`) streams layer, mods and
+key events over Raw HID to the KeyCoach daemon (`~/devel/keyboards/keycoach`),
+which drives the sketchybar layer display and nudges. It only sends while the
+daemon pings it.

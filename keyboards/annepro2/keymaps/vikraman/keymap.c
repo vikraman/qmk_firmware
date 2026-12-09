@@ -5,6 +5,7 @@
 #include "defs.h"
 #include "magic.h"
 #include "g/keymap_combo.h"
+#include "keycoach.h"
 
 // corne 3x6+3 inside the 60%; extras transparent
 // clang-format off
@@ -288,7 +289,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 
 void keyboard_post_init_user(void) {
     user_state.strict = eeconfig_read_user() & 1;
-    // old eeprom effects fall back to solid; start on palettefx
+    // old eeprom effects fall back to solid; start on reactive
     if (rgb_matrix_get_mode() <= RGB_MATRIX_SOLID_COLOR) rgb_matrix_mode(RGB_MATRIX_DEFAULT_MODE);
 }
 
@@ -346,6 +347,7 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
     keypos_t pos = record->event.key;
     if (in_footprint(pos.row, pos.col) || layer_switch_get_layer(pos) > GRAPHITE) return true;
     strict_hint(pos, keycode);
+    keycoach_event(KEYCOACH_EV_STRICT_MISS, keycode, user_state.hint_layer);
     return false;
 }
 
@@ -423,6 +425,11 @@ void housekeeping_task_user(void) {
 }
 
 // recording cue
+// keycoach status flags
+uint8_t keycoach_flags_user(void) {
+    return (user_state.leader_active ? KEYCOACH_F_LEADER : 0) | (user_state.macro_rec ? KEYCOACH_F_MACRO : 0) | (user_state.break_due ? KEYCOACH_F_BREAK : 0) | (user_state.strict ? KEYCOACH_F_STRICT : 0);
+}
+
 bool dynamic_macro_record_start_user(int8_t direction) {
     user_state.macro_rec = true;
     return true;

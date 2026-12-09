@@ -1,24 +1,50 @@
+// Copyright 2026 vikraman
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #pragma once
 
-#define TAPPING_TERM 180
+// tap hold, as corne; longer term for heavy box whites
+#define TAPPING_TERM 200
 #define TAPPING_TERM_PER_KEY
 #define QUICK_TAP_TERM_PER_KEY
-#define CHORDAL_HOLD
-#undef PERMISSIVE_HOLD
 #define FLOW_TAP_TERM 150
+#define CHORDAL_HOLD
+#ifndef PERMISSIVE_HOLD
+#    define PERMISSIVE_HOLD
+#endif
+#define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
+#define RETRO_TAPPING_PER_KEY
 
-// applies ctrl/shift mod-taps on key down; gui/alt/meh/hyper are excluded by
-// default so there is no flashing-mods problem
-#define SPECULATIVE_HOLD
-#define DOUBLE_TAP_SHIFT_TURNS_ON_CAPS_WORD
-#define TAPPING_TOGGLE 2
+// modules
 #define SELECT_WORD_OS_MAC
 
-#define LED_UART_BAUD_RATE 57600
+#define CAPS_WORD_IDLE_TIMEOUT 5000
+#define LAYER_LOCK_IDLE_TIMEOUT 300000
+// time to read the leader hints
+#define SUPER_LEADER_TIMEOUT 2000
 
-#define RGB_MATRIX_KEYPRESSES // for palettefx reactive
-#define PALETTEFX_ENABLE_ALL_EFFECTS
-#define PALETTEFX_ENABLE_ALL_PALETTES
+// unicode hex input on right opt, emacs keeps left opt as meta
+#define UNICODE_SELECTED_MODES UNICODE_MODE_MACOS
+#define UNICODE_KEY_MAC KC_RIGHT_ALT
+
+// led mcu flickers at the default baud
+#define LED_UART_BAUD_RATE 57600
+// a frame takes ~54ms at this baud; flush no faster
+#undef RGB_MATRIX_LED_FLUSH_LIMIT
+#define RGB_MATRIX_LED_FLUSH_LIMIT 60
+
+// palettefx behind the mod map
+#define RGB_MATRIX_KEYPRESSES
+// only the reactive effect; others cost flash
+#define PALETTEFX_REACTIVE_ENABLE
+// a few palettes, cycle with rm_hueu
+#define PALETTEFX_VIRIDIS_ENABLE
+#define PALETTEFX_AFTERBURN_ENABLE
+#define PALETTEFX_CARNIVAL_ENABLE
+#define PALETTEFX_SYNTHWAVE_ENABLE
+#define PALETTEFX_ROSEGOLD_ENABLE
+#define PALETTEFX_THERMAL_ENABLE
+#define RGB_MATRIX_DEFAULT_MODE RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_REACTIVE
 
 // palettefx only; builtin effects cost flash
 #undef ENABLE_RGB_MATRIX_ALPHAS_MODS

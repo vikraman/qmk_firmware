@@ -85,6 +85,7 @@ typedef struct {
     bool layer_locked;
     bool magic_match;
     bool leader_active;
+    bool macro_rec;
     // corne footprint only
     bool strict;
     // fatigue ramp, 0 until a break is due

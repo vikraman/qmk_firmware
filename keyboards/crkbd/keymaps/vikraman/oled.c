@@ -59,7 +59,7 @@ static const label_t labels[] PROGMEM = {
     {WD_BACK, {'w', G_LT}}, {WD_FWD, {G_RT, 'w'}}, {WD_BSPC, {G_BSP, 'w'}},
     {UM(U_POUND), {G_GBP}},
     {CM_MAG, {G_MAG}}, {ST_MACRO_0, {G_SEL, 'w'}}, {SELW, {G_SEL, '+'}},
-    {QK_REP, {G_REP}}, {QK_AREP, {G_ARP}}, {QK_LLCK, {G_LCK}}, {LEADER, {G_LDR}},
+    {QK_REP, {G_REP}}, {QK_AREP, {G_ARP}}, {QK_LLCK, {G_LCK}}, {LEADER, {G_LDR}}, {DM_REC1, "Rc"}, {DM_PLY1, "Pl"},
     {SENTENCE_CASE_TOGGLE, {G_SNT}}, {AC_TOGG, {G_ACR}},
     {QK_BOOT, {G_BOT}}, {QK_RBT, {G_RBT}},
     {RM_TOGG, {G_RGB}}, {RM_NEXT, {G_RGB, '>'}}, {RM_HUEU, {G_RGB, 'p'}},
@@ -375,8 +375,9 @@ static void draw_status(uint8_t layer, bool left) {
         oled_write_P(is_layer_locked(layer) ? PSTR("\x1fLCK") : PSTR("    "), false);
     } else {
         char s[11];
-        snprintf(s, sizeof(s), "WPM %3u   ", get_current_wpm());
+        snprintf(s, sizeof(s), "WPM %3u", get_current_wpm());
         oled_write(s, false);
+        oled_write_P(user_sync.macro_rec ? PSTR("REC") : PSTR("   "), user_sync.macro_rec);
     }
     oled_set_cursor(0, 12);
     if (left) {

@@ -36,6 +36,9 @@ Lead Esc  Tab^Num        Spc^✦          Bspc^Nav Ent^Sym Magic^⌘ Fn
 - NUM, SYM, NAV, MOUSE (NUM+SYM), MATH (Tab+Spc) and GREEK (Bspc+Ent) are the
   corne's; see the corne readme.
 
+Dynamic macro (as on the corne): Nav+`\` (right of P) records and stops,
+Nav+`;` plays. The number row pulses red while recording.
+
 ## Strict mode
 
 `Fn`+`B` toggles strict mode, which is saved in EEPROM.
@@ -76,6 +79,6 @@ Cmd and left Opt are both Meta, so the emacs config stays as is.
 
 ## Flash budget
 
-48 KB of firmware space; this build uses ~48.2 KB. To fit, it drops
+48 KB of firmware space; this build uses ~48.7 KB. To fit, it drops
 autocorrect, lumino (Fn has built-in brightness keys instead) and the
 palettefx effects other than reactive, and keeps only six palettes.

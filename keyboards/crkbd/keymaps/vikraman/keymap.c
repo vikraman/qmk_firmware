@@ -70,8 +70,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     // right thumb holds; left hand navigates, right home has plain mods
     [NAV] = LAYOUT_split_3x6_3(
-        CMD_TAB,   KC_PGUP, G(KC_LBRC), KC_UP,      G(KC_RBRC), QK_LLCK,           LEADER,  SELW,    QK_REP,  QK_AREP, SENTENCE_CASE_TOGGLE, _______,
-        KC_DEL,    KC_PGDN, KC_LEFT,    KC_DOWN,    KC_RGHT,    WD_BSPC,           KC_LSFT, KC_LGUI, KC_LALT, KC_LCTL, _______, _______,
+        CMD_TAB,   KC_PGUP, G(KC_LBRC), KC_UP,      G(KC_RBRC), QK_LLCK,           LEADER,  SELW,    QK_REP,  QK_AREP, SENTENCE_CASE_TOGGLE, DM_REC1,
+        KC_DEL,    KC_PGDN, KC_LEFT,    KC_DOWN,    KC_RGHT,    WD_BSPC,           KC_LSFT, KC_LGUI, KC_LALT, KC_LCTL, DM_PLY1, _______,
         G(KC_GRV), WD_BACK, KC_HOME,    ST_MACRO_0, KC_END,     WD_FWD,            KC_MPRV, KC_VOLD, KC_MUTE, KC_VOLU, KC_MNXT, KC_MPLY,
                                         KC_ESC,     KC_TAB,     _______,     _______, _______, _______
     ),
@@ -339,6 +339,17 @@ void housekeeping_task_user(void) {
             last_sync = timer_read32();
         }
     }
+}
+
+// recording cue
+bool dynamic_macro_record_start_user(int8_t direction) {
+    user_sync.macro_rec = true;
+    return true;
+}
+
+bool dynamic_macro_record_end_user(int8_t direction) {
+    user_sync.macro_rec = false;
+    return true;
 }
 
 void sentence_case_primed(bool primed) {

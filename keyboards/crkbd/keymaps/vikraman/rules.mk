@@ -20,6 +20,7 @@ COMBO_ENABLE = yes
 VPATH += keyboards/gboards
 UNICODEMAP_ENABLE = yes
 LAYER_LOCK_ENABLE = yes
+DYNAMIC_MACRO_ENABLE = yes
 WPM_ENABLE = yes
 
 OLED_ENABLE = yes

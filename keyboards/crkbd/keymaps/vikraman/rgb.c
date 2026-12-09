@@ -141,6 +141,8 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
             uint16_t kc = keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col});
             if (kc <= KC_TRNS) {
                 set(led, C_OFF, 100);
+            } else if (kc == DM_REC1 && user_sync.macro_rec) {
+                set(led, C_RED, pulse());
             } else if (kc == QK_BOOT || kc == QK_RBT) {
                 set(led, C_RED, 100);
             } else if (kc == QK_LLCK) {
@@ -157,10 +159,13 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         }
     }
 
-    // underglow: break due, caps word, layer (breathing when locked), effect on base
+    // underglow: recording, break due, caps word, layer (breathing when locked), effect on base
     rgb8_t  ug;
     uint8_t pct = 100;
-    if (user_sync.break_due) {
+    if (user_sync.macro_rec) {
+        ug  = C_RED;
+        pct = pulse();
+    } else if (user_sync.break_due) {
         // amber to red as the break gets overdue
         ug  = (rgb8_t){0xFF, 0x90 - scale8(0x90, user_sync.break_due), 0x00};
         pct = breathe();

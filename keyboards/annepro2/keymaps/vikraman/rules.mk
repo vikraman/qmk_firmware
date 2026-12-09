@@ -19,6 +19,7 @@ COMBO_ENABLE = yes
 VPATH += keyboards/gboards
 UNICODEMAP_ENABLE = yes
 LAYER_LOCK_ENABLE = yes
+DYNAMIC_MACRO_ENABLE = yes
 
 RGB_MATRIX_ENABLE = yes
 

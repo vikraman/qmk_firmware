@@ -156,7 +156,10 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
             if (layer <= GRAPHITE) {
                 bool extra = !in_footprint(row, col);
                 // break due: number row ramps amber to red
-                if (row == 0 && user_state.break_due) {
+                if (row == 0 && user_state.macro_rec) {
+                    // recording: number row pulses red
+                    set(led, C_RED, pulse());
+                } else if (row == 0 && user_state.break_due) {
                     set(led, (rgb8_t){0xFF, 0x90 - scale8(0x90, user_state.break_due), 0x00}, breathe());
                 } else if (extra && user_state.strict) {
                     set(led, C_OFF, 100);
@@ -169,6 +172,8 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
             uint16_t kc = keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col});
             if (kc <= KC_TRNS) {
                 set(led, C_OFF, 100);
+            } else if (kc == DM_REC1 && user_state.macro_rec) {
+                set(led, C_RED, pulse());
             } else if (kc == QK_BOOT || kc == QK_RBT) {
                 set(led, C_RED, 100);
             } else if (kc == QK_LLCK) {

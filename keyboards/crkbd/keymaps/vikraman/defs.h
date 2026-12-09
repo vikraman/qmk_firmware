@@ -86,6 +86,7 @@ typedef struct {
     bool layer_locked;
     bool magic_match;
     bool leader_active;
+    bool macro_rec;
     // fatigue ramp, 0 until a break is due
     uint8_t break_due;
     // keys that continue the leader sequence, bit per column

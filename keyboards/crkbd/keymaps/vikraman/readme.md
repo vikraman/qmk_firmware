@@ -82,8 +82,8 @@ OS⇧    Z    X    C    V^⇧  B          N    M^⇧  ,    .    /    OS⌘
 ### NAV (hold Bspc)
 
 ```
-⌘Tab   PgU  Back Up   Fwd  Lock       Ldr  SelW Rep  ARep SentCase
-Del    PgD  Lt   Dn   Rt   ⌥⌫         ⇧    ⌘    ⌥    ⌃
+⌘Tab   PgU  Back Up   Fwd  Lock       Ldr  SelW Rep  ARep SentCase Rec
+Del    PgD  Lt   Dn   Rt   ⌥⌫         ⇧    ⌘    ⌥    ⌃    Play
 ⌘`     ←w   Home Word End  w→         Prev Vol- Mute Vol+ Next Play
               Esc  Tab  Spc^✦
 ```
@@ -96,6 +96,9 @@ Del    PgD  Lt   Dn   Rt   ⌥⌫         ⇧    ⌘    ⌥    ⌃
   Word (bottom row) selects just the current word.
 - For rift's Hyper/Meh+arrow bindings, hold Space (Hyper) or Tab (Meh)
   first, then hold Bspc for NAV.
+- Dynamic macro: tap Rec, type the sequence, tap Rec again to stop; Play
+  replays it. It's lost on unplug. While recording, the underglow pulses red,
+  Rec pulses on NAV and the right OLED shows `REC`.
 - Keep a right-hand mod held while the left hand navigates: ⌥+arrows jumps by
   word, ⇧ selects.
 

@@ -28,4 +28,3 @@ SRC += leader_fns.c
 SRC += rgb.c
 WPM_ENABLE = yes
 SRC += bars.c
-DEBOUNCE_TYPE = sym_defer_pk

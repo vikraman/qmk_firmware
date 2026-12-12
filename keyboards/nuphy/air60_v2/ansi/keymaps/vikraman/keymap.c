@@ -289,7 +289,8 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 
 // mac/win switch: win is strict; keeps base layer and nkro
 bool sys_switch_user(bool win) {
-    user_state.strict = win;
+    user_state.strict      = win;
+    user_state.strict_time = timer_read() | 1;
     return false;
 }
 
@@ -523,7 +524,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         case STRICT_TOG:
             if (record->event.pressed) {
                 // until the switch moves
-                user_state.strict = !user_state.strict;
+                user_state.strict      = !user_state.strict;
+                user_state.strict_time = timer_read() | 1;
             }
             return false;
         case CMD_TAB:

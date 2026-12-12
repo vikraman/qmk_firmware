@@ -337,3 +337,9 @@ typedef struct
 
 // mac/win switch, return false to skip default layer and nkro
 bool sys_switch_user(bool win);
+
+// side bars, 5 leds each
+#define SIDE_BAR_LEDS 5
+void    side_led_user(void);
+void    side_set(uint8_t bar, uint8_t i, uint8_t r, uint8_t g, uint8_t b);
+uint8_t side_brightness(void);

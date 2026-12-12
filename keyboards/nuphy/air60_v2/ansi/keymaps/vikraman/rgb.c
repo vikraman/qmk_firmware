@@ -40,18 +40,25 @@ static rgb8_t mod_rgb(uint8_t mods) {
     return C_SFT;
 }
 
+// shared with the side bars
+void layer_colour(uint8_t layer, uint8_t out[3]) {
+    rgb8_t c = layer_rgb[layer];
+    out[0] = c.r, out[1] = c.g, out[2] = c.b;
+}
+
+void mod_colour(uint8_t mods, uint8_t out[3]) {
+    rgb8_t c = mod_rgb(mods);
+    out[0] = c.r, out[1] = c.g, out[2] = c.b;
+}
+
 // 8-bit mods, left/right folded together
 static uint8_t fold(uint8_t mods) {
     return (mods & 0x0F) | (mods >> 4);
 }
 
-// fast pulse for armed state, slow breathe for locks
+// fast pulse for armed state
 static uint8_t pulse(void) {
     return 25 + scale8(sin8(timer_read() >> 2), 75);
-}
-
-static uint8_t breathe(void) {
-    return 30 + scale8(sin8(timer_read() >> 4), 70);
 }
 
 static void set(uint8_t led, rgb8_t c, uint8_t pct) {
@@ -155,13 +162,8 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 
             if (layer <= GRAPHITE) {
                 bool extra = !in_footprint(row, col);
-                // break due: number row ramps amber to red
-                if (row == 0 && user_state.macro_rec) {
-                    // recording: number row pulses red
-                    set(led, C_RED, pulse());
-                } else if (row == 0 && user_state.break_due) {
-                    set(led, (rgb8_t){0xFF, 0x90 - scale8(0x90, user_state.break_due), 0x00}, breathe());
-                } else if (extra && user_state.strict) {
+                // recording and break cues live on the side bars
+                if (extra && user_state.strict) {
                     set(led, C_OFF, 100);
                 } else {
                     paint_base(led, base_key(layer, row, col), held, active | oneshot, oneshot);

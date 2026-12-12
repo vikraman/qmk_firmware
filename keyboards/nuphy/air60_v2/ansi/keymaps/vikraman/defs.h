@@ -86,6 +86,8 @@ typedef struct {
     bool macro_rec;
     // corne footprint only
     bool strict;
+    // last strict change, for the side bar flash
+    uint16_t strict_time;
     // fatigue ramp, 0 until a break is due
     uint8_t break_due;
     // keys that continue the leader sequence, bit per column
@@ -97,6 +99,10 @@ typedef struct {
 } user_state_t;
 
 extern user_state_t user_state;
+
+// rgb.c colours, for the side bars
+void layer_colour(uint8_t layer, uint8_t out[3]);
+void mod_colour(uint8_t mods, uint8_t out[3]);
 
 // corne keys; the rest are 60% extras
 bool in_footprint(uint8_t row, uint8_t col);

@@ -49,6 +49,19 @@ switch next moves.
 
 The switch no longer changes the base layer or NKRO.
 
+## Side bars
+
+The side bars stand in for the corne's oled. With nothing to show they keep
+nuphy's effect (Fn side keys). Nuphy's battery, pairing and Mac/Win cues still
+win.
+
+- Left: leader (white), macro recording (red pulse), strict change (1 s red
+  on, green off), held layer colour (breathing when locked), caps word
+  (white), armed one-shot mods (pulse), break due (amber to red).
+- Right: wpm, one led per 20 wpm, blue to red.
+
+The number row no longer shows the recording and break cues.
+
 ## FN layer (hold ↓)
 
 - Number row: boot, brightness, mission control, spotlight, dictation, dnd,

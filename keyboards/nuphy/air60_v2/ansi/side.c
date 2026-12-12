@@ -831,6 +831,21 @@ void rgb_test_show(void)
     wait_ms(500);
 }
 
+// keymap status over the idle effect; nuphy indicators still win
+__attribute__((weak)) void side_led_user(void) {}
+
+// bar 0 left, 1 right; i runs along side_led_index_tab
+void side_set(uint8_t bar, uint8_t i, uint8_t r, uint8_t g, uint8_t b)
+{
+    if (bar > 1 || i >= SIDE_LINE) return;
+    rgb_matrix_set_color(side_led_index_tab[i][bar], r, g, b);
+}
+
+uint8_t side_brightness(void)
+{
+    return side_light_table[side_light];
+}
+
 /**
  * @brief  side_led_show.
  */
@@ -846,6 +861,8 @@ void m_side_led_show(void)
         case SIDE_STATIC:   side_static_mode_show();    break;
         case SIDE_OFF:      side_off_mode_show();       break;
     }
+
+    side_led_user();
 
     bat_led_show();
     sleep_sw_led_show();

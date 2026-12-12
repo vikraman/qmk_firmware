@@ -26,3 +26,5 @@ RGB_MATRIX_ENABLE = yes
 SRC += magic.c
 SRC += leader_fns.c
 SRC += rgb.c
+WPM_ENABLE = yes
+SRC += bars.c

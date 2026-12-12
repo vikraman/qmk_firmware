@@ -222,6 +222,10 @@ static const magic_rule_t magic_rules[] = {
     RULE2("pl", "ease ", "an "),                      // please plan
     RULE3("ab", "out ", "ove ", "le "),               // about above able
     RULE3("wo", "uld ", "rk ", "rld "),               // would work world
+
+#if __has_include("magic_extra.inc")
+#    include "magic_extra.inc"
+#endif
 };
 
 static void backspace_n(uint8_t n) {

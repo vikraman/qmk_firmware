@@ -348,7 +348,29 @@ static void strict_hint(keypos_t from, uint16_t kc) {
 }
 
 // strict: base extras only hint
+// v switch reopens for 20-30 ms; drop a re-press soon after release, and its release
+#define CHATTER_ROW 4
+#define CHATTER_COL 5
+#define CHATTER_MS 40
+static bool chatter_drop(keyrecord_t *record) {
+    static uint16_t released = 0;
+    static bool     dropping = false;
+    keypos_t        pos      = record->event.key;
+    if (pos.row != CHATTER_ROW || pos.col != CHATTER_COL) return false;
+    if (record->event.pressed) {
+        dropping = released && timer_elapsed(released) < CHATTER_MS;
+        return dropping;
+    }
+    if (dropping) {
+        dropping = false;
+        return true;
+    }
+    released = timer_read() | 1;
+    return false;
+}
+
 bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (IS_KEYEVENT(record->event) && chatter_drop(record)) return false;
     if (!user_state.strict || !record->event.pressed || !IS_KEYEVENT(record->event)) return true;
     keypos_t pos = record->event.key;
     if (in_footprint(pos.row, pos.col) || layer_switch_get_layer(pos) > GRAPHITE) return true;

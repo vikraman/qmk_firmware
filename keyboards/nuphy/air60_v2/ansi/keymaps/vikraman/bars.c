@@ -12,7 +12,7 @@
 // strict change flash
 #define STRICT_FLASH_MS 1000
 
-// wpm ramp, first led to last
+// wpm colour per speed step, whole bar
 static const uint8_t wpm_rgb[SIDE_BAR_LEDS][3] = {
     {0x00, 0x40, 0xFF}, {0x00, 0xC0, 0xFF}, {0x00, 0xFF, 0x40}, {0xFF, 0xC0, 0x00}, {0xFF, 0x20, 0x00},
 };
@@ -25,9 +25,13 @@ static uint8_t breathe(void) {
     return 30 + scale8(sin8(timer_read() >> 4), 225);
 }
 
-// side brightness keys still apply; never fully dark
+// half the side brightness, so colour reads; never fully dark
+static uint8_t level(void) {
+    return MAX(side_brightness() / 2, 32);
+}
+
 static void fill(uint8_t bar, uint8_t n, const uint8_t c[3], uint8_t v) {
-    uint8_t lvl = scale8(MAX(side_brightness(), 48), v);
+    uint8_t lvl = scale8(level(), v);
     for (uint8_t i = 0; i < SIDE_BAR_LEDS; i++) {
         if (i < n) {
             side_set(bar, i, scale8(c[0], lvl), scale8(c[1], lvl), scale8(c[2], lvl));
@@ -67,15 +71,8 @@ static void left_status(void) {
 static void right_wpm(void) {
     uint8_t wpm = get_current_wpm();
     if (!wpm) return;
-    uint8_t n   = MIN((wpm + WPM_STEP - 1) / WPM_STEP, SIDE_BAR_LEDS);
-    uint8_t lvl = scale8(MAX(side_brightness(), 48), 255);
-    for (uint8_t i = 0; i < SIDE_BAR_LEDS; i++) {
-        if (i < n) {
-            side_set(1, i, scale8(wpm_rgb[i][0], lvl), scale8(wpm_rgb[i][1], lvl), scale8(wpm_rgb[i][2], lvl));
-        } else {
-            side_set(1, i, 0, 0, 0);
-        }
-    }
+    uint8_t n = MIN((wpm + WPM_STEP - 1) / WPM_STEP, SIDE_BAR_LEDS);
+    fill(1, n, wpm_rgb[n - 1], 255);
 }
 
 void side_led_user(void) {

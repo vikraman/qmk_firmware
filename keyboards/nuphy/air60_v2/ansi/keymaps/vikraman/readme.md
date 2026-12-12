@@ -58,7 +58,10 @@ win.
 - Left: leader (white), macro recording (red pulse), strict change (1 s red
   on, green off), held layer colour (breathing when locked), caps word
   (white), armed one-shot mods (pulse), break due (amber to red).
-- Right: wpm, one led per 20 wpm, blue to red.
+- Right: wpm, one led per 20 wpm from the front; the whole bar turns blue,
+  cyan, green, amber, red as it fills.
+
+Both bars run at half the side brightness (Fn side keys).
 
 The number row no longer shows the recording and break cues.
 
